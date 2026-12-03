@@ -1,6 +1,6 @@
 # Tiny Band Room — Band Room Booking
 
-Next.js booking frontend for Tiny Band Room, a rehearsal / band room business.
+Next.js booking web app for **Tiny Band Room**, an independent rehearsal / band room in Hong Kong.
 
 ## Run locally
 
@@ -9,25 +9,34 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The booking form validates date, time and email and shows a confirmation state. `/admin` contains the admin dashboard UI.
+Open `http://localhost:3000`:
+- `/` — Interactive timetable & booking form (Hong Kong time `Asia/Hong_Kong`)
+- `/login` — Google sign-in
+- `/my-bookings` — Signed-in customers can view their booking status and cancel pending requests
+- `/admin` — Admin dashboard for PayMe verification, confirmation/rejection/cancellation, search & KPIs
+
+## Run tests
+
+```bash
+npm test
+```
 
 ## Deploy on Vercel
 
 1. Import the GitHub repository into Vercel.
-2. Add a Vercel Postgres/Neon integration. Its `POSTGRES_URL` variable is used automatically.
-3. Create a Google OAuth web application. Set the authorised redirect URI to `https://YOUR-DOMAIN/api/auth/callback/google`.
+2. Add a Vercel Postgres / Neon integration. Its `POSTGRES_URL` variable is used automatically.
+3. Create a Google OAuth web application and set the authorised redirect URI to `https://YOUR-DOMAIN/api/auth/callback/google`.
 4. Add these Vercel environment variables:
    - `GOOGLE_CLIENT_ID`
    - `GOOGLE_CLIENT_SECRET`
    - `NEXTAUTH_SECRET` (a long random value)
    - `NEXTAUTH_URL` (your production URL)
    - `ADMIN_EMAILS` (comma-separated Google email addresses allowed into `/admin`)
+   - `RESEND_API_KEY` & `EMAIL_FROM` (optional — sends branded HTML status emails)
+   - `NEXT_PUBLIC_PAYME_PAYMENT_URL` (optional — official HTTPS PayMe payment link)
 5. Redeploy after saving the variables.
 
-6. Add `RESEND_API_KEY` and `EMAIL_FROM` if booking status emails are required.
-7. Add `NEXT_PUBLIC_PAYME_PAYMENT_URL` with your official HTTPS PayMe payment link to show a payment button after booking.
-
-The first request/login automatically creates the `app_users` and `bookings` tables. New bookings enter `PENDING_REVIEW`; verify the PayMe payment in your account, then confirm or reject the booking in `/admin`. Resend emails the customer after the status changes.
+The first request/login automatically initializes/migrates the `app_users` and `bookings` tables. New bookings enter `PENDING_REVIEW`; verify the PayMe payment in your account, then confirm or reject the booking in `/admin`. Resend emails the customer after the status changes.
 
 ## Clear test bookings
 
@@ -37,13 +46,10 @@ To delete all booking records while keeping user accounts, run this in the conne
 TRUNCATE TABLE bookings RESTART IDENTITY;
 ```
 
-This permanently removes every booking record.
-
 ## Product defaults
 
-- Rooms A, B and C with hourly pricing.
-- One Tiny Band Room with hourly start times.
-- Sessions from 10:00 to 00:00.
-- Booking duration from 1–4 hours.
-- Hong Kong dollars (HKD).
-- Admin dashboard at `/admin`.
+- Single independent studio: **Tiny Band Room** (`HK$180 / hour`)
+- Operating hours: **Daily 10:00 – 02:00** (start times `10:00` – `23:00`)
+- Booking duration: **1 – 4 consecutive hours**
+- Currency: **Hong Kong Dollars (HKD)**
+- Timezone: **Asia/Hong_Kong (UTC+8)**

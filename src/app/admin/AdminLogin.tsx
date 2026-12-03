@@ -1,16 +1,31 @@
-"use client";
-
-import { signIn } from "next-auth/react";
+import Link from "next/link";
+import { Navbar } from "@/components/Navbar";
+import { LoginButton } from "@/app/login/LoginButton";
 
 export function AdminLogin() {
   return (
-    <main className="grid min-h-screen place-items-center px-6">
-      <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#24241e] p-8">
-        <p className="mb-3 text-xs font-bold tracking-[.25em] text-[#f4ba3b]">TINY BAND ROOM</p>
-        <h1 className="text-3xl font-black">請先登入</h1>
-        <p className="mt-3 text-sm text-[#aaa69c]">所有用戶都使用 Google 登入；登入後會按帳戶權限顯示功能。</p>
-        <button onClick={() => signIn("google", { callbackUrl: "/admin" })} className="mt-7 w-full rounded-full bg-[#f4ba3b] py-4 text-xs font-black tracking-[.15em] text-[#11110f]">使用 Google 登入</button>
-      </div>
-    </main>
+    <div className="flex min-h-screen flex-col">
+      <Navbar showSectionLinks={false} />
+      <main className="grid flex-1 place-items-center px-5 py-16">
+        <div className="w-full max-w-md rounded-[2rem] border border-white/10 bg-[#1b1b17] p-8 shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:p-10">
+          <p className="text-xs font-bold tracking-[0.25em] text-[#f4ba3b]">
+            TINY BAND ROOM / 後台
+          </p>
+          <h1 className="mt-3 text-3xl font-black">管理員登入</h1>
+          <p className="mt-3 text-sm leading-6 text-[#aaa69c]">
+            請使用已授權嘅 Google 管理員帳戶登入，即可核對 PayMe 付款並管理所有預約。
+          </p>
+          <div className="mt-8">
+            <LoginButton callbackUrl="/admin" />
+          </div>
+          <Link
+            href="/"
+            className="mt-6 block text-center text-xs font-bold text-[#aaa69c] underline underline-offset-4 transition hover:text-[#f5f0e8]"
+          >
+            返回網站
+          </Link>
+        </div>
+      </main>
+    </div>
   );
 }

@@ -22,7 +22,10 @@ export function ensureSchema() {
         start_time TEXT NOT NULL,
         duration_hours INTEGER NOT NULL CHECK (duration_hours BETWEEN 1 AND 4),
         contact_email TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'PENDING',
+        contact_name TEXT,
+        contact_phone TEXT,
+        notes TEXT,
+        status TEXT NOT NULL DEFAULT 'PENDING_REVIEW',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
@@ -30,8 +33,15 @@ export function ensureSchema() {
       CREATE INDEX IF NOT EXISTS bookings_schedule_idx
       ON bookings (booking_date, room_id, start_time)
     `;
+    await sql`
+      CREATE INDEX IF NOT EXISTS bookings_contact_email_idx
+      ON bookings (LOWER(contact_email), booking_date DESC)
+    `;
     await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS stripe_session_id TEXT UNIQUE`;
     await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS contact_name TEXT`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS contact_phone TEXT`;
+    await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS notes TEXT`;
   })().catch((error) => {
     schemaReady = undefined;
     throw error;
