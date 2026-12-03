@@ -32,14 +32,14 @@ test("formatBookingRef and calculateAmount", () => {
   assert.equal(formatBookingRef(7), "TBR-000007");
   assert.equal(formatBookingRef(123456), "TBR-123456");
   assert.equal(calculateAmount(1), 180);
-  assert.equal(calculateAmount(4), 720);
+  assert.equal(calculateAmount(6), 1080);
 });
 
 test("formatEndTime handles same day and next-day midnight rollover", () => {
   assert.equal(formatEndTime("00:00", 2), "02:00");
   assert.equal(formatEndTime("18:00", 2), "20:00");
   assert.equal(formatEndTime("22:00", 2), "翌日 00:00");
-  assert.equal(formatEndTime("23:00", 4), "翌日 03:00");
+  assert.equal(formatEndTime("23:00", 6), "翌日 05:00");
 });
 
 test("isValidDateString validates calendar dates strictly", () => {
@@ -131,12 +131,12 @@ test("email and phone validators", () => {
 test("validateBookingInput supports 24-hour cross-midnight slots and rejects invalid input", () => {
   const now = new Date("2026-12-04T02:00:00Z"); // 10:00 HKT
 
-  // 23:00 + 4h (ends next day 03:00) is valid in 24-hour mode
+  // 23:00 + 6h (ends next day 05:00) is valid in 24-hour mode
   const lateNight = validateBookingInput(
     {
       date: "2026-12-05",
       slot: "23:00",
-      duration: 4,
+      duration: 6,
       contactName: "  The Echoes  ",
       contactPhone: "9123 4567",
       email: "  Band@Example.com ",
@@ -148,7 +148,7 @@ test("validateBookingInput supports 24-hour cross-midnight slots and rejects inv
   if (lateNight.ok) {
     assert.equal(lateNight.data.contactName, "The Echoes");
     assert.equal(lateNight.data.email, "band@example.com");
-    assert.equal(lateNight.data.duration, 4);
+    assert.equal(lateNight.data.duration, 6);
   }
 
   // 02:00 AM slot on a future day is valid
@@ -179,12 +179,12 @@ test("validateBookingInput supports 24-hour cross-midnight slots and rejects inv
   );
   assert.equal(past.ok, false);
 
-  // Duration > 4 rejected
+  // Duration > 6 rejected
   const tooLong = validateBookingInput(
     {
       date: "2026-12-05",
       slot: "15:00",
-      duration: 5,
+      duration: 7,
       contactName: "Band",
       contactPhone: "91234567",
       email: "band@example.com",

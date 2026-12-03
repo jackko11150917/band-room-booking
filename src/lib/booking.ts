@@ -4,8 +4,8 @@ export const HOURLY_PRICE_HKD = 180;
 export const OPEN_HOUR = 0;
 export const LAST_START_HOUR = 23;
 export const MIN_DURATION_HOURS = 1;
-export const MAX_DURATION_HOURS = 4;
-export const DURATIONS = [1, 2, 3, 4] as const;
+export const MAX_DURATION_HOURS = 6;
+export const DURATIONS = [1, 2, 3, 4, 5, 6] as const;
 export const HK_TIMEZONE = "Asia/Hong_Kong";
 
 export const SLOTS = Array.from(
@@ -324,7 +324,7 @@ export function validateBookingInput(
     duration < MIN_DURATION_HOURS ||
     duration > MAX_DURATION_HOURS
   ) {
-    return { ok: false, error: "預約時數只支援 1 至 4 小時。" };
+    return { ok: false, error: "預約時數只支援 1 至 6 小時。" };
   }
   if (isSlotInPast(date, slot, now)) {
     return { ok: false, error: "不能預約已過去嘅日期或時段。" };

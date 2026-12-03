@@ -20,7 +20,7 @@ export function ensureSchema() {
         room_id TEXT NOT NULL,
         booking_date DATE NOT NULL,
         start_time TEXT NOT NULL,
-        duration_hours INTEGER NOT NULL CHECK (duration_hours BETWEEN 1 AND 4),
+        duration_hours INTEGER NOT NULL CONSTRAINT bookings_duration_hours_1_6_check CHECK (duration_hours BETWEEN 1 AND 6),
         contact_email TEXT NOT NULL,
         contact_name TEXT,
         contact_phone TEXT,
@@ -42,6 +42,21 @@ export function ensureSchema() {
     await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS contact_name TEXT`;
     await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS contact_phone TEXT`;
     await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS notes TEXT`;
+    await sql`
+      DO $$
+      BEGIN
+        PERFORM pg_advisory_xact_lock(hashtext('bookings_duration_constraint_v2'));
+        IF NOT EXISTS (
+          SELECT 1
+          FROM pg_constraint
+          WHERE conrelid = 'bookings'::regclass
+            AND conname = 'bookings_duration_hours_1_6_check'
+        ) THEN
+          ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_duration_hours_check;
+          ALTER TABLE bookings ADD CONSTRAINT bookings_duration_hours_1_6_check CHECK (duration_hours BETWEEN 1 AND 6);
+        END IF;
+      END $$;
+    `;
   })().catch((error) => {
     schemaReady = undefined;
     throw error;

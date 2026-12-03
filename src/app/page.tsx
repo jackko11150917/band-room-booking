@@ -8,7 +8,7 @@ const bookingSteps = [
     step: "01",
     title: "即時查位揀時段",
     description:
-      "選擇日期同 1–4 小時排練長度，時間表即時顯示每個鐘嘅空檔，一按鎖定連續時段。",
+      "選擇日期同 1–6 小時排練長度，時間表即時顯示每個鐘嘅空檔，一按鎖定連續時段。",
   },
   {
     step: "02",
@@ -121,7 +121,7 @@ export default function Home() {
                     每次預約
                   </p>
                   <p className="mt-1.5 text-lg font-black text-[#f5f0e8]">
-                    1 – 4 小時
+                    1 – 6 小時
                   </p>
                 </div>
 
