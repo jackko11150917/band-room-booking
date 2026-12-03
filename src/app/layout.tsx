@@ -27,7 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Tiny Band Room — 香港樂隊排練室即時預約",
   description:
-    "專為樂隊而設嘅獨立排練空間。每小時 HK$180，每日 10:00–02:00 開放，即時查看空檔並線上預約。",
+    "專為樂隊而設嘅獨立排練空間。每小時 HK$180，24 小時全天候開放，即時查看空檔並線上預約。",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

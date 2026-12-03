@@ -49,7 +49,7 @@ TRUNCATE TABLE bookings RESTART IDENTITY;
 ## Product defaults
 
 - Single independent studio: **Tiny Band Room** (`HK$180 / hour`)
-- Operating hours: **Daily 10:00 – 02:00** (start times `10:00` – `23:00`)
+- Operating hours: **24/7** (start times `00:00` – `23:00`, supports cross-midnight bookings)
 - Booking duration: **1 – 4 consecutive hours**
 - Currency: **Hong Kong Dollars (HKD)**
 - Timezone: **Asia/Hong_Kong (UTC+8)**

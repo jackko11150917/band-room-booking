@@ -77,7 +77,7 @@ export async function sendBookingStatusEmail(
           <div><span style="color:#8f8b81;">排練時段：</span><strong>${escapeHtml(timeRange)}（${booking.durationHours} 小時）</strong></div>
           <div><span style="color:#8f8b81;">總費用：</span><strong>HK$${amount}</strong></div>
         </div>
-        <p style="margin:24px 0 0;font-size:12px;color:#8f8b81;">${ROOM_NAME} · 每日 10:00 – 02:00 · hello@tinybandroom.hk</p>
+        <p style="margin:24px 0 0;font-size:12px;color:#8f8b81;">${ROOM_NAME} · 24 小時全天候開放 · hello@tinybandroom.hk</p>
       </div>
     </div>
   `;

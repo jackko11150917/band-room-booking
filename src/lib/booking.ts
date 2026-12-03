@@ -1,9 +1,8 @@
 export const ROOM_ID = "main";
 export const ROOM_NAME = "Tiny Band Room";
 export const HOURLY_PRICE_HKD = 180;
-export const OPEN_HOUR = 10;
+export const OPEN_HOUR = 0;
 export const LAST_START_HOUR = 23;
-export const CLOSE_HOUR = 26; // 02:00 next day
 export const MIN_DURATION_HOURS = 1;
 export const MAX_DURATION_HOURS = 4;
 export const DURATIONS = [1, 2, 3, 4] as const;
@@ -15,6 +14,13 @@ export const SLOTS = Array.from(
 );
 
 export const SLOT_SET = new Set<string>(SLOTS);
+
+export const SLOT_GROUPS = [
+  { label: "深夜", range: "00:00 – 05:00", slots: SLOTS.slice(0, 6) },
+  { label: "早上", range: "06:00 – 11:00", slots: SLOTS.slice(6, 12) },
+  { label: "下午", range: "12:00 – 17:00", slots: SLOTS.slice(12, 18) },
+  { label: "晚上", range: "18:00 – 23:00", slots: SLOTS.slice(18, 24) },
+] as const;
 
 export const PENDING_BOOKING_STATUSES = [
   "PENDING_REVIEW",
@@ -32,6 +38,7 @@ export type BookingStatus =
 
 export type AvailabilityBlock = {
   room_id: string;
+  booking_date?: string;
   start_time: string;
   duration_hours: number;
 };
@@ -94,6 +101,13 @@ export function isValidDateString(date: string): boolean {
   return parsed.toISOString().slice(0, 10) === date;
 }
 
+export function diffDays(dateA: string, dateB: string): number {
+  const msPerDay = 86_400_000;
+  const timeA = Date.parse(`${dateA}T00:00:00.000Z`);
+  const timeB = Date.parse(`${dateB}T00:00:00.000Z`);
+  return Math.round((timeA - timeB) / msPerDay);
+}
+
 export function getHongKongNow(now: Date = new Date()): {
   date: string;
   hour: number;
@@ -150,20 +164,33 @@ export function isSlotInPast(
   return timeToMinutes(startTime) <= hkNow.totalMinutes;
 }
 
+function getRelativeInterval(
+  booking: AvailabilityBlock,
+  targetDate: string,
+): { start: number; end: number } {
+  const dayOffset =
+    booking.booking_date && isValidDateString(booking.booking_date) && isValidDateString(targetDate)
+      ? diffDays(booking.booking_date, targetDate)
+      : 0;
+  const start = dayOffset * 1440 + timeToMinutes(booking.start_time);
+  return { start, end: start + booking.duration_hours * 60 };
+}
+
 export function isHourBooked(
+  date: string,
   startTime: string,
   bookings: AvailabilityBlock[],
 ): boolean {
   const startAt = timeToMinutes(startTime);
   const endAt = startAt + 60;
   return bookings.some((booking) => {
-    const bookingStart = timeToMinutes(booking.start_time);
-    const bookingEnd = bookingStart + booking.duration_hours * 60;
-    return startAt < bookingEnd && bookingStart < endAt;
+    const interval = getRelativeInterval(booking, date);
+    return startAt < interval.end && interval.start < endAt;
   });
 }
 
 export function hasOverlap(
+  date: string,
   startTime: string,
   durationHours: number,
   bookings: AvailabilityBlock[],
@@ -171,9 +198,8 @@ export function hasOverlap(
   const startAt = timeToMinutes(startTime);
   const endAt = startAt + durationHours * 60;
   return bookings.some((booking) => {
-    const bookingStart = timeToMinutes(booking.start_time);
-    const bookingEnd = bookingStart + booking.duration_hours * 60;
-    return startAt < bookingEnd && bookingStart < endAt;
+    const interval = getRelativeInterval(booking, date);
+    return startAt < interval.end && interval.start < endAt;
   });
 }
 
@@ -185,10 +211,8 @@ export function getSlotState(
   now: Date = new Date(),
 ): SlotState {
   if (isSlotInPast(date, startTime, now)) return "past";
-  if (isHourBooked(startTime, bookings)) return "booked";
-  const endMinutes = timeToMinutes(startTime) + durationHours * 60;
-  if (endMinutes > CLOSE_HOUR * 60) return "insufficient";
-  if (hasOverlap(startTime, durationHours, bookings)) return "insufficient";
+  if (isHourBooked(date, startTime, bookings)) return "booked";
+  if (hasOverlap(date, startTime, durationHours, bookings)) return "insufficient";
   return "available";
 }
 
@@ -293,7 +317,7 @@ export function validateBookingInput(
     return { ok: false, error: "請選擇有效嘅預約日期。" };
   }
   if (!SLOT_SET.has(slot)) {
-    return { ok: false, error: "請選擇有效嘅開始時段（10:00 – 23:00）。" };
+    return { ok: false, error: "請選擇有效嘅開始時段（00:00 – 23:00）。" };
   }
   if (
     !Number.isInteger(duration) ||
@@ -301,10 +325,6 @@ export function validateBookingInput(
     duration > MAX_DURATION_HOURS
   ) {
     return { ok: false, error: "預約時數只支援 1 至 4 小時。" };
-  }
-  const endMinutes = timeToMinutes(slot) + duration * 60;
-  if (endMinutes > CLOSE_HOUR * 60) {
-    return { ok: false, error: "所選時段超出營業時間（最後結束時間為 02:00）。" };
   }
   if (isSlotInPast(date, slot, now)) {
     return { ok: false, error: "不能預約已過去嘅日期或時段。" };

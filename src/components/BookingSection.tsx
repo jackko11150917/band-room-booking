@@ -24,8 +24,10 @@ import {
   isSlotInSelectedRange,
   ROOM_ID,
   ROOM_NAME,
+  SLOT_GROUPS,
   SLOTS,
   type SlotState,
+  timeToMinutes,
 } from "@/lib/booking";
 
 type ConfirmedSubmission = {
@@ -276,6 +278,7 @@ export function BookingSection() {
             ...current.bookings,
             {
               room_id: ROOM_ID,
+              booking_date: date,
               start_time: effectiveSelectedSlot,
               duration_hours: duration,
             },
@@ -330,8 +333,8 @@ export function BookingSection() {
           </h2>
         </div>
         <p className="max-w-sm text-sm leading-6 text-[#aaa69c]">
-          獨立一間 {ROOM_NAME}，每日 10:00 – 02:00 開放，每小時 HK${HOURLY_PRICE_HKD}。
-          先揀日期同時數，再點選開始時間即可鎖定連續區間。
+          獨立一間 {ROOM_NAME}，24 小時全天候開放，每小時 HK${HOURLY_PRICE_HKD}。
+          先揀日期同時數，再點選開始時間即可鎖定連續區間（支援跨午夜預約）。
         </p>
       </div>
 
@@ -590,73 +593,96 @@ export function BookingSection() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 md:grid-cols-7">
-              {SLOTS.map((time) => {
-                const state = slotStates.get(time) ?? "available";
-                const isSelectedStart = effectiveSelectedSlot === time;
-                const isInRange = isSlotInSelectedRange(
-                  time,
-                  effectiveSelectedSlot,
-                  duration,
-                );
-                const disabled =
-                  !date ||
-                  loadingAvailability ||
-                  Boolean(availabilityError) ||
-                  state !== "available";
-
-                let cardStyle =
-                  "border-[#9db7a5]/35 bg-[#9db7a5]/[0.08] text-[#d6e8dc] hover:border-[#f4ba3b] hover:bg-[#f4ba3b]/10";
-                let statusText = "可預約";
-
-                if (loadingAvailability || !date) {
-                  cardStyle =
-                    "animate-pulse border-white/[0.06] bg-white/[0.03] text-[#6d6a62]";
-                  statusText = "讀取中";
-                } else if (isSelectedStart) {
-                  cardStyle =
-                    "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_0_24px_rgba(244,186,59,0.3)]";
-                  statusText = duration > 1 ? "開始時段" : "已選擇";
-                } else if (isInRange) {
-                  cardStyle =
-                    "border-[#f4ba3b]/70 bg-[#f4ba3b]/20 text-[#fce29f]";
-                  statusText = "預約區間";
-                } else if (state === "booked") {
-                  cardStyle =
-                    "cursor-not-allowed border-[#e56a45]/25 bg-[#e56a45]/[0.08] text-[#e56a45]/75";
-                  statusText = "已被預約";
-                } else if (state === "insufficient") {
-                  cardStyle =
-                    "cursor-not-allowed border-dashed border-white/10 bg-white/[0.02] text-[#8d897e]";
-                  statusText = "時數不足";
-                } else if (state === "past") {
-                  cardStyle =
-                    "cursor-not-allowed border-white/[0.05] bg-white/[0.015] text-[#5c5952]";
-                  statusText = "已過時段";
-                }
-
-                return (
-                  <button
-                    key={time}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => {
-                      setSelectedSlot(time);
-                      setError("");
-                    }}
-                    aria-pressed={isSelectedStart}
-                    className={`flex flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition ${cardStyle}`}
-                  >
-                    <span className="font-[family-name:var(--font-mono)] text-base font-bold tracking-tight">
-                      {time}
+            <div className="space-y-4">
+              {SLOT_GROUPS.map((group) => (
+                <div key={group.label} className="space-y-2">
+                  <div className="flex items-center gap-2 text-[11px] font-bold text-[#8f8b81]">
+                    <span className="text-[#cfcabe]">{group.label}</span>
+                    <span className="font-[family-name:var(--font-mono)] text-[10px]">
+                      {group.range}
                     </span>
-                    <span className="mt-2 text-[11px] font-bold">
-                      {statusText}
-                    </span>
-                  </button>
-                );
-              })}
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {group.slots.map((time) => {
+                      const state = slotStates.get(time) ?? "available";
+                      const isSelectedStart = effectiveSelectedSlot === time;
+                      const isInRange = isSlotInSelectedRange(
+                        time,
+                        effectiveSelectedSlot,
+                        duration,
+                      );
+                      const disabled =
+                        !date ||
+                        loadingAvailability ||
+                        Boolean(availabilityError) ||
+                        state !== "available";
+
+                      let cardStyle =
+                        "border-[#9db7a5]/35 bg-[#9db7a5]/[0.08] text-[#d6e8dc] hover:border-[#f4ba3b] hover:bg-[#f4ba3b]/10";
+                      let statusText = "可預約";
+
+                      if (loadingAvailability || !date) {
+                        cardStyle =
+                          "animate-pulse border-white/[0.06] bg-white/[0.03] text-[#6d6a62]";
+                        statusText = "讀取中";
+                      } else if (isSelectedStart) {
+                        cardStyle =
+                          "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_0_24px_rgba(244,186,59,0.3)]";
+                        statusText = duration > 1 ? "開始時段" : "已選擇";
+                      } else if (isInRange) {
+                        cardStyle =
+                          "border-[#f4ba3b]/70 bg-[#f4ba3b]/20 text-[#fce29f]";
+                        statusText = "預約區間";
+                      } else if (state === "booked") {
+                        cardStyle =
+                          "cursor-not-allowed border-[#e56a45]/25 bg-[#e56a45]/[0.08] text-[#e56a45]/75";
+                        statusText = "已被預約";
+                      } else if (state === "insufficient") {
+                        cardStyle =
+                          "cursor-not-allowed border-dashed border-white/10 bg-white/[0.02] text-[#8d897e]";
+                        statusText = "時數不足";
+                      } else if (state === "past") {
+                        cardStyle =
+                          "cursor-not-allowed border-white/[0.05] bg-white/[0.015] text-[#5c5952]";
+                        statusText = "已過時段";
+                      }
+
+                      return (
+                        <button
+                          key={time}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => {
+                            setSelectedSlot(time);
+                            setError("");
+                          }}
+                          aria-pressed={isSelectedStart}
+                          className={`flex flex-col items-start justify-between rounded-2xl border p-3 text-left transition ${cardStyle}`}
+                        >
+                          <span className="font-[family-name:var(--font-mono)] text-sm font-bold tracking-tight sm:text-base">
+                            {time}
+                          </span>
+                          <span className="mt-1.5 text-[11px] font-bold">
+                            {statusText}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
+
+            {effectiveSelectedSlot &&
+              timeToMinutes(effectiveSelectedSlot) + duration * 60 > 24 * 60 && (
+                <p className="rounded-xl border border-[#f4ba3b]/30 bg-[#f4ba3b]/10 px-4 py-2.5 text-xs text-[#fce29f]">
+                  跨午夜預約：已選擇{" "}
+                  <span className="font-[family-name:var(--font-mono)] font-bold">
+                    {formatTimeRange(effectiveSelectedSlot, duration)}
+                  </span>
+                  ，時段會自動延伸至翌日。
+                </p>
+              )}
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[11px] text-[#aaa69c]">
               <span className="inline-flex items-center gap-1.5">

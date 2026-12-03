@@ -20,14 +20,18 @@ export async function GET(request: Request) {
 
   try {
     await ensureSchema();
+    // Include adjacent days so cross-midnight bookings (e.g. previous day 22:00-02:00
+    // or next day 01:00) are reflected accurately on a 24-hour timetable.
     const result = await sql<{
       room_id: string;
+      booking_date: string;
       start_time: string;
       duration_hours: number;
     }>`
-      SELECT room_id, start_time, duration_hours
+      SELECT room_id, booking_date::text, start_time, duration_hours
       FROM bookings
-      WHERE booking_date = ${date} AND status NOT IN ('CANCELLED', 'REJECTED')
+      WHERE booking_date BETWEEN (${date}::date - INTERVAL '1 day') AND (${date}::date + INTERVAL '1 day')
+        AND status NOT IN ('CANCELLED', 'REJECTED')
     `;
     return NextResponse.json(
       { bookings: result.rows },
@@ -63,15 +67,16 @@ export async function POST(request: Request) {
 
   try {
     await ensureSchema();
+    // Room-level advisory lock serializes concurrent cross-midnight bookings safely.
     const inserted = await sql<{ id: number }>`
-      WITH date_lock AS MATERIALIZED (
-        SELECT pg_advisory_xact_lock(hashtext(${date}))
+      WITH room_lock AS MATERIALIZED (
+        SELECT pg_advisory_xact_lock(hashtext(${ROOM_ID}))
       ),
       conflicts AS MATERIALIZED (
         SELECT bookings.id
         FROM bookings
-        CROSS JOIN date_lock
-        WHERE booking_date = ${date}
+        CROSS JOIN room_lock
+        WHERE booking_date BETWEEN (${date}::date - INTERVAL '1 day') AND (${date}::date + INTERVAL '1 day')
           AND status NOT IN ('CANCELLED', 'REJECTED')
           AND (booking_date + start_time::time) < (${date}::date + ${slot}::time + ${duration} * INTERVAL '1 hour')
           AND (booking_date + start_time::time + duration_hours * INTERVAL '1 hour') > (${date}::date + ${slot}::time)

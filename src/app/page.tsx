@@ -35,7 +35,7 @@ export default function Home() {
           <div>
             <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#f4ba3b]/30 bg-[#f4ba3b]/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.16em] text-[#f4ba3b]">
               <span className="h-2 w-2 rounded-full bg-[#f4ba3b]" />
-              香港獨立樂隊排練空間 · 每日 10:00 – 02:00
+              香港獨立樂隊排練空間 · 24 小時全天候開放
             </div>
 
             <h1 className="max-w-3xl text-5xl font-black leading-[1.02] tracking-[-0.04em] sm:text-7xl lg:text-8xl">
@@ -106,10 +106,13 @@ export default function Home() {
 
                 <div className="rounded-2xl border border-white/10 bg-[#141410]/90 p-4">
                   <p className="text-[11px] font-bold text-[#8f8b81]">
-                    每日營業
+                    營業時間
                   </p>
-                  <p className="mt-1.5 font-[family-name:var(--font-mono)] text-xl font-bold text-[#f5f0e8]">
-                    10:00–02:00
+                  <p className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-black text-[#f5f0e8]">
+                    24/7{" "}
+                    <span className="text-xs font-bold text-[#aaa69c]">
+                      全天候
+                    </span>
                   </p>
                 </div>
 
@@ -158,7 +161,7 @@ export default function Home() {
                 </h2>
               </div>
               <p className="text-xs text-[#8f8b81]">
-                最後預約開始時間 23:00 · 最遲結束時間翌日 02:00
+                24 小時全天候開放 · 00:00 – 23:00 隨時開聲，支援跨午夜預約
               </p>
             </div>
 
@@ -198,7 +201,7 @@ export default function Home() {
               {ROOM_NAME.toUpperCase()} / 香港
             </p>
             <p className="mt-1.5 text-[#8f8b81]">
-              每日營業 10:00 – 02:00 · 獨立樂隊排練空間
+              24 小時全天候開放 · 獨立樂隊排練空間
             </p>
           </div>
 
