@@ -25,6 +25,7 @@ Open `http://localhost:3000`. The booking form validates date, time and email an
 5. Redeploy after saving the variables.
 
 6. Add `RESEND_API_KEY` and `EMAIL_FROM` if booking status emails are required.
+7. Add `NEXT_PUBLIC_PAYME_PAYMENT_URL` with your official HTTPS PayMe payment link to show a payment button after booking.
 
 The first request/login automatically creates the `app_users` and `bookings` tables. New bookings enter `PENDING_REVIEW`; verify the PayMe payment in your account, then confirm or reject the booking in `/admin`. Resend emails the customer after the status changes.
 
