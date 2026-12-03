@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useSession } from "next-auth/react";
 import {
+  addDaysToDateString,
   type AvailabilityBlock,
   calculateAmount,
   DURATIONS,
@@ -100,6 +101,7 @@ export function BookingSection() {
 
   const [duration, setDuration] = useState<number>(2);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [periodFilter, setPeriodFilter] = useState<string>("all");
 
   const [contactNameInput, setContactNameInput] = useState<string | null>(null);
   const [contactPhone, setContactPhone] = useState("");
@@ -199,10 +201,42 @@ export function BookingSection() {
     [slotStates],
   );
 
+  const nonPastGroups = useMemo(() => {
+    return SLOT_GROUPS.map((group) => ({
+      ...group,
+      visibleSlots: group.slots.filter(
+        (time) => (slotStates.get(time) ?? "available") !== "past",
+      ),
+    })).filter((group) => group.visibleSlots.length > 0);
+  }, [slotStates]);
+
+  const effectivePeriod =
+    periodFilter === "all" ||
+    nonPastGroups.some((group) => group.label === periodFilter)
+      ? periodFilter
+      : "all";
+
+  const visibleSlots = useMemo(() => {
+    if (effectivePeriod === "all") {
+      return nonPastGroups.flatMap((group) => group.visibleSlots);
+    }
+    return (
+      nonPastGroups.find((group) => group.label === effectivePeriod)
+        ?.visibleSlots ?? []
+    );
+  }, [effectivePeriod, nonPastGroups]);
+
+  const hiddenPastCount = useMemo(
+    () =>
+      Array.from(slotStates.values()).filter((state) => state === "past").length,
+    [slotStates],
+  );
+
   function handleSelectDate(nextDate: string) {
     if (confirmed) return;
     setSelectedDate(nextDate);
     setSelectedSlot(null);
+    setPeriodFilter("all");
     setError("");
   }
 
@@ -593,85 +627,249 @@ export function BookingSection() {
               </div>
             )}
 
-            <div className="space-y-4">
-              {SLOT_GROUPS.map((group) => (
-                <div key={group.label} className="space-y-2">
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-[#8f8b81]">
-                    <span className="text-[#cfcabe]">{group.label}</span>
-                    <span className="font-[family-name:var(--font-mono)] text-[10px]">
-                      {group.range}
+            {/* Compact 24-Hour Availability Overview Bar */}
+            <div className="rounded-2xl border border-white/[0.08] bg-[#141411] p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[11px] font-bold tracking-[0.14em] text-[#aaa69c]">
+                    24H 狀態一覽
+                  </span>
+                  {effectiveSelectedSlot && (
+                    <span className="rounded-full bg-[#f4ba3b]/15 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#f4ba3b]">
+                      {formatTimeRange(effectiveSelectedSlot, duration)}
                     </span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                    {group.slots.map((time) => {
-                      const state = slotStates.get(time) ?? "available";
-                      const isSelectedStart = effectiveSelectedSlot === time;
-                      const isInRange = isSlotInSelectedRange(
-                        time,
-                        effectiveSelectedSlot,
-                        duration,
-                      );
-                      const disabled =
-                        !date ||
-                        loadingAvailability ||
-                        Boolean(availabilityError) ||
-                        state !== "available";
-
-                      let cardStyle =
-                        "border-[#9db7a5]/35 bg-[#9db7a5]/[0.08] text-[#d6e8dc] hover:border-[#f4ba3b] hover:bg-[#f4ba3b]/10";
-                      let statusText = "可預約";
-
-                      if (loadingAvailability || !date) {
-                        cardStyle =
-                          "animate-pulse border-white/[0.06] bg-white/[0.03] text-[#6d6a62]";
-                        statusText = "讀取中";
-                      } else if (isSelectedStart) {
-                        cardStyle =
-                          "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_0_24px_rgba(244,186,59,0.3)]";
-                        statusText = duration > 1 ? "開始時段" : "已選擇";
-                      } else if (isInRange) {
-                        cardStyle =
-                          "border-[#f4ba3b]/70 bg-[#f4ba3b]/20 text-[#fce29f]";
-                        statusText = "預約區間";
-                      } else if (state === "booked") {
-                        cardStyle =
-                          "cursor-not-allowed border-[#e56a45]/25 bg-[#e56a45]/[0.08] text-[#e56a45]/75";
-                        statusText = "已被預約";
-                      } else if (state === "insufficient") {
-                        cardStyle =
-                          "cursor-not-allowed border-dashed border-white/10 bg-white/[0.02] text-[#8d897e]";
-                        statusText = "時數不足";
-                      } else if (state === "past") {
-                        cardStyle =
-                          "cursor-not-allowed border-white/[0.05] bg-white/[0.015] text-[#5c5952]";
-                        statusText = "已過時段";
-                      }
-
-                      return (
-                        <button
-                          key={time}
-                          type="button"
-                          disabled={disabled}
-                          onClick={() => {
-                            setSelectedSlot(time);
-                            setError("");
-                          }}
-                          aria-pressed={isSelectedStart}
-                          className={`flex flex-col items-start justify-between rounded-2xl border p-3 text-left transition ${cardStyle}`}
-                        >
-                          <span className="font-[family-name:var(--font-mono)] text-sm font-bold tracking-tight sm:text-base">
-                            {time}
-                          </span>
-                          <span className="mt-1.5 text-[11px] font-bold">
-                            {statusText}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  )}
                 </div>
-              ))}
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#8f8b81]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <i className="h-2 w-2 rounded-full bg-[#9db7a5]" />
+                    可選
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <i className="h-2 w-2 rounded-full bg-[#f4ba3b]" />
+                    已選
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <i className="h-2 w-2 rounded-full bg-[#e56a45]" />
+                    已預約
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-1"
+                role="group"
+                aria-label="24 小時空檔狀態條"
+              >
+                {SLOTS.map((time) => {
+                  const state = slotStates.get(time) ?? "available";
+                  const isInRange = isSlotInSelectedRange(
+                    time,
+                    effectiveSelectedSlot,
+                    duration,
+                  );
+                  const canClick =
+                    Boolean(date) &&
+                    !loadingAvailability &&
+                    !availabilityError &&
+                    state === "available";
+
+                  let barClass = "bg-[#9db7a5]/45 hover:bg-[#f4ba3b]/80";
+                  if (loadingAvailability || !date) {
+                    barClass = "animate-pulse bg-white/[0.08]";
+                  } else if (isInRange) {
+                    barClass =
+                      "bg-[#f4ba3b] shadow-[0_0_10px_rgba(244,186,59,0.45)]";
+                  } else if (state === "booked") {
+                    barClass = "bg-[#e56a45]/65";
+                  } else if (state === "insufficient") {
+                    barClass = "bg-white/15";
+                  } else if (state === "past") {
+                    barClass = "bg-white/[0.05]";
+                  }
+
+                  return (
+                    <button
+                      key={time}
+                      type="button"
+                      disabled={!canClick}
+                      title={`${time} · ${
+                        state === "available"
+                          ? "可預約"
+                          : state === "booked"
+                            ? "已被預約"
+                            : state === "insufficient"
+                              ? `空檔不足 ${duration} 小時`
+                              : "已過時段"
+                      }`}
+                      onClick={() => {
+                        setSelectedSlot(time);
+                        if (!visibleSlots.includes(time)) {
+                          setPeriodFilter("all");
+                        }
+                        setError("");
+                      }}
+                      className={`h-6 rounded-[4px] transition ${barClass} ${
+                        canClick ? "cursor-pointer" : "cursor-default"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="mt-2 flex justify-between font-[family-name:var(--font-mono)] text-[10px] text-[#6d6a62]">
+                <span>00:00</span>
+                <span>06:00</span>
+                <span>12:00</span>
+                <span>18:00</span>
+                <span>24:00</span>
+              </div>
             </div>
+
+            {/* Period Filter + Sleek Compact Time Pills */}
+            {loadingAvailability || !date ? (
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="h-11 animate-pulse rounded-xl bg-white/[0.04]"
+                  />
+                ))}
+              </div>
+            ) : nonPastGroups.length === 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#141411] px-5 py-5">
+                <div>
+                  <p className="text-sm font-bold text-[#f5f0e8]">
+                    今日所有開始時段已結束
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#8f8b81]">
+                    你可以即時預約明日凌晨 00:00 起嘅任何時段。
+                  </p>
+                </div>
+                {todayHk && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelectDate(addDaysToDateString(todayHk, 1))
+                    }
+                    className="rounded-full bg-[#f4ba3b] px-4 py-2 text-xs font-black text-[#11110f] transition hover:bg-[#f7c85c]"
+                  >
+                    切換至明日 →
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  {nonPastGroups.length > 1 ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPeriodFilter("all")}
+                        className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                          effectivePeriod === "all"
+                            ? "bg-white/15 text-[#f5f0e8]"
+                            : "text-[#8f8b81] hover:bg-white/[0.06] hover:text-[#cfcabe]"
+                        }`}
+                      >
+                        全部
+                      </button>
+                      {nonPastGroups.map((group) => {
+                        const active = effectivePeriod === group.label;
+                        return (
+                          <button
+                            key={group.label}
+                            type="button"
+                            onClick={() => setPeriodFilter(group.label)}
+                            className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                              active
+                                ? "bg-white/15 text-[#f5f0e8]"
+                                : "text-[#8f8b81] hover:bg-white/[0.06] hover:text-[#cfcabe]"
+                            }`}
+                          >
+                            {group.label}
+                            <span className="ml-1 font-[family-name:var(--font-mono)] text-[10px] opacity-65">
+                              {group.range.slice(0, 2)}–{group.range.slice(8, 10)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <span className="text-xs font-bold text-[#cfcabe]">
+                      今日餘下時段
+                    </span>
+                  )}
+
+                  {hiddenPastCount > 0 && (
+                    <span className="text-[11px] text-[#706d65]">
+                      已隱藏 {hiddenPastCount} 個已過時段
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-8">
+                  {visibleSlots.map((time) => {
+                    const state = slotStates.get(time) ?? "available";
+                    const isSelectedStart = effectiveSelectedSlot === time;
+                    const isInRange = isSlotInSelectedRange(
+                      time,
+                      effectiveSelectedSlot,
+                      duration,
+                    );
+                    const disabled =
+                      Boolean(availabilityError) || state !== "available";
+
+                    let pillStyle =
+                      "border-white/12 bg-[#141411] text-[#f5f0e8] hover:border-[#f4ba3b] hover:bg-[#f4ba3b]/10";
+                    let dotClass = "bg-[#9db7a5]";
+
+                    if (isSelectedStart) {
+                      pillStyle =
+                        "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_6px_20px_rgba(244,186,59,0.28)]";
+                      dotClass = "bg-[#11110f]";
+                    } else if (isInRange) {
+                      pillStyle =
+                        "border-[#f4ba3b]/60 bg-[#f4ba3b]/15 text-[#f4ba3b]";
+                      dotClass = "bg-[#f4ba3b]";
+                    } else if (state === "booked") {
+                      pillStyle =
+                        "cursor-not-allowed border-[#e56a45]/20 bg-[#e56a45]/[0.06] text-[#e56a45]/55 line-through";
+                      dotClass = "bg-[#e56a45]/70";
+                    } else if (state === "insufficient") {
+                      pillStyle =
+                        "cursor-not-allowed border-dashed border-white/10 bg-transparent text-[#6f6c64]";
+                      dotClass = "bg-white/25";
+                    }
+
+                    return (
+                      <button
+                        key={time}
+                        type="button"
+                        disabled={disabled}
+                        title={
+                          state === "insufficient"
+                            ? `空檔不足 ${duration} 小時，可嘗試縮短時數`
+                            : state === "booked"
+                              ? "此小時已被預約"
+                              : `選擇 ${formatTimeRange(time, duration)}`
+                        }
+                        onClick={() => {
+                          setSelectedSlot(time);
+                          setError("");
+                        }}
+                        aria-pressed={isSelectedStart}
+                        className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-3 font-[family-name:var(--font-mono)] text-sm font-bold transition ${pillStyle}`}
+                      >
+                        <i className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+                        <span>{time}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {effectiveSelectedSlot &&
               timeToMinutes(effectiveSelectedSlot) + duration * 60 > 24 * 60 && (
@@ -683,25 +881,6 @@ export function BookingSection() {
                   ，時段會自動延伸至翌日。
                 </p>
               )}
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[11px] text-[#aaa69c]">
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-sm bg-[#f4ba3b]" />
-                已選區間
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-sm bg-[#9db7a5]/70" />
-                可預約
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-sm border border-dashed border-white/30 bg-white/5" />
-                時數不足（可改選較短時數）
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-sm bg-[#e56a45]/60" />
-                已被預約
-              </span>
-            </div>
           </div>
 
           {/* Step 3: Contact Details + Summary */}
