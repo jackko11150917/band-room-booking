@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { LoginStatus } from "./LoginStatus";
 
-const slots = Array.from({ length: 15 }, (_, index) => `${String(index + 10).padStart(2, "0")}:00`);
+const slots = Array.from({ length: 14 }, (_, index) => `${String(index + 10).padStart(2, "0")}:00`);
 const hourlyPrice = 180;
 type Availability = { room_id: string; start_time: string; duration_hours: number };
 
@@ -25,6 +25,7 @@ export default function Home() {
   const [availabilityError, setAvailabilityError] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [bookingRef, setBookingRef] = useState("");
 
   useEffect(() => {
     if (!date) return;
@@ -67,10 +68,10 @@ export default function Home() {
         body: JSON.stringify({ date, slot, duration, email }),
       });
       const text = await response.text();
-      const result = text ? JSON.parse(text) as { error?: string; checkoutUrl?: string } : {};
+      const result = text ? JSON.parse(text) as { error?: string; bookingRef?: string } : {};
       if (!response.ok) throw new Error(result.error ?? "預約未能完成，請稍後再試。");
-      if (!result.checkoutUrl) throw new Error("付款頁面未能建立，請稍後再試。");
-      window.location.href = result.checkoutUrl;
+      if (!result.bookingRef) throw new Error("未能建立 booking 編號，請稍後再試。");
+      setBookingRef(result.bookingRef);
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "預約未能完成，請稍後再試。");
     } finally {
@@ -101,7 +102,7 @@ export default function Home() {
               {availabilityError && <p className="mb-4 rounded-lg bg-[#e56a45]/10 p-3 text-sm text-[#e56a45]">{availabilityError}</p>}
               <div className="overflow-x-auto"><div className="grid min-w-[840px] grid-cols-[90px_repeat(15,minmax(62px,1fr))] gap-1.5 border-b border-white/10 pb-3 text-center text-[10px] font-bold tracking-[.08em] text-[#aaa69c]"><span className="text-left">時間</span>{slots.map((time) => <span key={time}>{time}</span>)}</div><div className="mt-3 grid min-w-[840px] grid-cols-[90px_repeat(15,minmax(62px,1fr))] items-center gap-1.5"><span className="text-sm font-black">Tiny Room</span>{slots.map((time) => { const available = Boolean(date) && isAvailable(time); const selected = slot === time; return <button type="button" key={time} disabled={!available} onClick={() => setSlot(time)} className={`h-16 rounded-lg border text-[10px] font-bold transition ${selected ? "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_0_18px_rgba(244,186,59,.25)]" : available ? "border-[#9db7a5]/40 bg-[#9db7a5]/10 text-[#c8dfd0] hover:border-[#9db7a5]" : "cursor-not-allowed border-white/5 bg-white/[.02] text-[#625f56]"}`}>{date ? available ? "可預約" : "已預約" : "—"}</button>; })}</div></div>
             </div>
-            <div className="grid gap-6 lg:grid-cols-[1fr_1fr_1.2fr]"><div><span className="mb-3 block text-[10px] font-bold tracking-[.2em] text-[#aaa69c]">預約時數</span><div className="flex gap-2">{["1", "2", "3", "4"].map((hours) => <button type="button" key={hours} onClick={() => setDuration(hours)} className={`flex-1 rounded-xl border py-3 text-sm font-bold ${duration === hours ? "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f]" : "border-white/10 text-[#aaa69c]"}`}>{hours} 小時</button>)}</div></div><label><span className="mb-3 block text-[10px] font-bold tracking-[.2em] text-[#aaa69c]">聯絡 email</span><input required type="email" placeholder="you@band.com" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#191914] px-4 py-3.5 text-sm outline-none placeholder:text-[#66645d] focus:border-[#f4ba3b]" /></label><div className="flex items-end justify-between gap-4 border-t border-white/10 pt-5 lg:border-t-0 lg:pt-0"><div><p className="text-[10px] font-bold tracking-[.12em] text-[#aaa69c]">{date ? formatDate(date) : "未選日期"} · {slot}</p><p className="mt-1 text-2xl font-black">${hourlyPrice * Number(duration)}<span className="ml-1 text-sm font-normal text-[#aaa69c]">HKD</span></p></div><button disabled={submitting || !date || !isAvailable(slot)} className="rounded-full bg-[#f4ba3b] px-5 py-3.5 text-xs font-black text-[#11110f] disabled:opacity-40">{submitting ? "提交中..." : "去付款 →"}</button></div></div>{error && <p className="text-sm text-[#e56a45]">{error}</p>}
+            <div className="grid gap-6 lg:grid-cols-[1fr_1fr_1.2fr]"><div><span className="mb-3 block text-[10px] font-bold tracking-[.2em] text-[#aaa69c]">預約時數</span><div className="flex gap-2">{["1", "2", "3", "4"].map((hours) => <button type="button" key={hours} onClick={() => setDuration(hours)} className={`flex-1 rounded-xl border py-3 text-sm font-bold ${duration === hours ? "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f]" : "border-white/10 text-[#aaa69c]"}`}>{hours} 小時</button>)}</div></div><label><span className="mb-3 block text-[10px] font-bold tracking-[.2em] text-[#aaa69c]">聯絡 email</span><input required type="email" placeholder="you@band.com" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#191914] px-4 py-3.5 text-sm outline-none placeholder:text-[#66645d] focus:border-[#f4ba3b]" /></label><div className="flex items-end justify-between gap-4 border-t border-white/10 pt-5 lg:border-t-0 lg:pt-0"><div><p className="text-[10px] font-bold tracking-[.12em] text-[#aaa69c]">{date ? formatDate(date) : "未選日期"} · {slot}</p><p className="mt-1 text-2xl font-black">${hourlyPrice * Number(duration)}<span className="ml-1 text-sm font-normal text-[#aaa69c]">HKD</span></p></div><button disabled={submitting || !date || !isAvailable(slot)} className="rounded-full bg-[#f4ba3b] px-5 py-3.5 text-xs font-black text-[#11110f] disabled:opacity-40">{submitting ? "提交中..." : "提交預約 →"}</button></div></div>{bookingRef && <div className="rounded-xl border border-[#f4ba3b]/30 bg-[#f4ba3b]/10 p-5 text-sm leading-7"><p className="font-black text-[#f4ba3b]">預約申請已收到：{bookingRef}</p><p className="mt-2 text-[#f5f0e8]">請使用 PayMe 付款，並在付款備註填寫以上編號。管理員核實收到款項後，會確認 booking 並以 email 通知你。</p><p className="mt-1 text-[#aaa69c]">應付金額：HK${hourlyPrice * Number(duration)}。請保留付款紀錄。</p></div>}{error && <p className="text-sm text-[#e56a45]">{error}</p>}
           </form>
         </div>
       </section>
