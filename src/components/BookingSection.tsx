@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   FormEvent,
   useEffect,
@@ -10,37 +9,24 @@ import {
 } from "react";
 import { useSession } from "next-auth/react";
 import {
-  addDaysToDateString,
   type AvailabilityBlock,
   calculateAmount,
-  DURATIONS,
-  formatDateZh,
-  formatEndTime,
-  formatTimeRange,
   getHongKongNow,
   getPayMePaymentUrl,
   getSlotState,
   getUpcomingDates,
-  HOURLY_PRICE_HKD,
-  isSlotInSelectedRange,
   ROOM_ID,
-  ROOM_NAME,
   SLOT_GROUPS,
   SLOTS,
   type SlotState,
-  timeToMinutes,
 } from "@/lib/booking";
-
-type ConfirmedSubmission = {
-  bookingRef: string;
-  date: string;
-  slot: string;
-  duration: number;
-  amount: number;
-  contactName: string;
-  contactPhone: string;
-  email: string;
-};
+import {
+  BookingConfirmation,
+  type ConfirmedSubmission,
+} from "./booking/BookingConfirmation";
+import { BookingSummaryTicket } from "./booking/BookingSummaryTicket";
+import { DateDurationBar } from "./booking/DateDurationBar";
+import { TimetableGrid } from "./booking/TimetableGrid";
 
 type AvailabilityState = {
   requestKey: string;
@@ -59,23 +45,6 @@ function getMinuteBucketSnapshot() {
 
 function getMinuteBucketServerSnapshot() {
   return null;
-}
-
-function formatQuickDateLabel(date: string, index: number): {
-  top: string;
-  dayNum: string;
-  month: string;
-} {
-  const parsed = new Date(`${date}T12:00:00Z`);
-  const dayNum = String(parsed.getUTCDate()).padStart(2, "0");
-  const month = `${parsed.getUTCMonth() + 1}月`;
-  if (index === 0) return { top: "今日", dayNum, month };
-  if (index === 1) return { top: "明日", dayNum, month };
-  const weekday = new Intl.DateTimeFormat("zh-HK", {
-    weekday: "short",
-    timeZone: "UTC",
-  }).format(parsed);
-  return { top: weekday, dayNum, month };
 }
 
 export function BookingSection() {
@@ -203,7 +172,9 @@ export function BookingSection() {
 
   const nonPastGroups = useMemo(() => {
     return SLOT_GROUPS.map((group) => ({
-      ...group,
+      label: group.label,
+      range: group.range,
+      shortRange: group.shortRange,
       visibleSlots: group.slots.filter(
         (time) => (slotStates.get(time) ?? "available") !== "past",
       ),
@@ -243,6 +214,11 @@ export function BookingSection() {
   function handleSelectDuration(nextDuration: number) {
     if (confirmed) return;
     setDuration(nextDuration);
+    setError("");
+  }
+
+  function handleSelectSlot(slot: string) {
+    setSelectedSlot(slot);
     setError("");
   }
 
@@ -301,7 +277,7 @@ export function BookingSection() {
         throw new Error(result.error ?? "預約未能完成，請稍後再試。");
       }
       if (!result.bookingRef) {
-        throw new Error("未能建立 booking 編號，請稍後再試。");
+        throw new Error("未能建立預約編號，請稍後再試。");
       }
 
       setAvailabilityState((current) => {
@@ -354,551 +330,67 @@ export function BookingSection() {
     !confirmed;
 
   return (
-    <section id="book" className="mx-auto max-w-7xl px-5 py-20 lg:px-10 lg:py-28">
-      <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <p className="mb-3 text-xs font-bold tracking-[0.28em] text-[#f4ba3b]">
-            即時預約時間表
-          </p>
-          <h2 className="text-4xl font-black leading-[1.05] tracking-[-0.03em] sm:text-6xl">
-            一眼睇晒空檔。
-            <br />
-            <span className="text-[#f4ba3b]">揀個靚時段。</span>
-          </h2>
-        </div>
-        <p className="max-w-sm text-sm leading-6 text-[#aaa69c]">
-          獨立一間 {ROOM_NAME}，24 小時全天候開放，每小時 HK${HOURLY_PRICE_HKD}。
-          先揀日期同時數，再點選開始時間即可鎖定連續區間（支援跨午夜預約）。
-        </p>
-      </div>
-
+    <section
+      id="book"
+      className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8"
+    >
       {confirmed ? (
-        <div className="rounded-[2rem] border border-[#f4ba3b]/40 bg-gradient-to-br from-[#24231b] via-[#1c1c17] to-[#171713] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.45)] sm:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#9db7a5]/40 bg-[#9db7a5]/10 px-3 py-1 text-xs font-bold text-[#c9e2d1]">
-                <span className="h-2 w-2 rounded-full bg-[#9db7a5]" />
-                預約申請已收到 · 待核實付款
-              </span>
-              <h3 className="mt-4 text-2xl font-black sm:text-3xl">
-                請完成 PayMe 付款以確認留位
-              </h3>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-2xl border border-[#f4ba3b]/30 bg-[#141410] px-4 py-3">
-              <div>
-                <p className="text-[10px] font-bold tracking-[0.18em] text-[#aaa69c]">
-                  預約編號（請填於付款備註）
-                </p>
-                <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xl font-bold text-[#f4ba3b]">
-                  {confirmed.bookingRef}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopyRef(confirmed.bookingRef)}
-                className="rounded-xl border border-white/15 bg-white/[0.05] px-3 py-2 text-xs font-bold text-[#f5f0e8] transition hover:border-[#f4ba3b] hover:text-[#f4ba3b]"
-              >
-                {copiedRef ? "已複製 ✓" : "複製編號"}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-            <div className="grid gap-3 rounded-2xl border border-white/10 bg-[#151512] p-5 text-sm sm:grid-cols-2">
-              <div>
-                <p className="text-xs text-[#8f8b81]">日期</p>
-                <p className="mt-1 font-bold">
-                  {confirmed.date}（{formatDateZh(confirmed.date)}）
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#8f8b81]">排練時段</p>
-                <p className="mt-1 font-[family-name:var(--font-mono)] font-bold text-[#f4ba3b]">
-                  {formatTimeRange(confirmed.slot, confirmed.duration)}（{confirmed.duration} 小時）
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#8f8b81]">聯絡人 / 電話</p>
-                <p className="mt-1 font-bold">
-                  {confirmed.contactName} · {confirmed.contactPhone}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-[#8f8b81]">通知電郵</p>
-                <p className="mt-1 break-all font-bold">{confirmed.email}</p>
-              </div>
-              <div className="flex items-baseline justify-between border-t border-white/10 pt-3 sm:col-span-2">
-                <span className="text-xs font-bold tracking-[0.14em] text-[#aaa69c]">
-                  應付總額
-                </span>
-                <span className="font-[family-name:var(--font-display)] text-3xl font-black text-[#f4ba3b]">
-                  HK${confirmed.amount}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#151512] p-5">
-              <div className="space-y-3 text-sm leading-6 text-[#cfcabe]">
-                <p className="font-bold text-[#f5f0e8]">下一步付款步驟：</p>
-                <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-6 text-[#aaa69c]">
-                  <li>點擊下方 PayMe 連結並輸入應付金額 HK${confirmed.amount}。</li>
-                  <li>
-                    付款備註請填寫{" "}
-                    <span className="font-[family-name:var(--font-mono)] font-bold text-[#f4ba3b]">
-                      {confirmed.bookingRef}
-                    </span>
-                    ，並保留付款截圖。
-                  </li>
-                  <li>管理員核實收款後會正式確認預約，並寄出確認電郵。</li>
-                </ol>
-              </div>
-
-              {payMePaymentUrl ? (
-                <a
-                  href={payMePaymentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#f4ba3b] px-6 py-4 text-sm font-black text-[#11110f] shadow-[0_8px_28px_rgba(244,186,59,0.28)] transition hover:bg-[#f7c85c]"
-                >
-                  前往 PayMe 付款（HK${confirmed.amount}）
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                <p className="rounded-xl border border-[#e56a45]/30 bg-[#e56a45]/10 p-3.5 text-xs leading-5 text-[#f2b09a]">
-                  PayMe 收款連結尚未設定，請暫勿轉帳。管理員會透過 WhatsApp 或電郵聯絡你提供付款安排。
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleResetForNewBooking}
-              className="rounded-full border border-white/15 px-5 py-3 text-xs font-bold text-[#f5f0e8] transition hover:border-[#f4ba3b] hover:text-[#f4ba3b]"
-            >
-              + 預約另一個時段
-            </button>
-            {session ? (
-              <Link
-                href="/my-bookings"
-                className="rounded-full border border-[#f4ba3b]/40 bg-[#f4ba3b]/10 px-5 py-3 text-xs font-bold text-[#f4ba3b] transition hover:bg-[#f4ba3b]/20"
-              >
-                前往「我的預約」查看狀態 →
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                className="text-xs text-[#aaa69c] underline underline-offset-4 transition hover:text-[#f5f0e8]"
-              >
-                登入 Google 帳戶可隨時追蹤預約狀態
-              </Link>
-            )}
-          </div>
-        </div>
+        <BookingConfirmation
+          confirmed={confirmed}
+          copiedRef={copiedRef}
+          payMePaymentUrl={payMePaymentUrl}
+          isSignedIn={Boolean(session)}
+          onCopyRef={handleCopyRef}
+          onReset={handleResetForNewBooking}
+        />
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="rounded-[2rem] border border-white/10 bg-[#1b1b17]/95 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.4)] sm:p-8"
+          className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"
         >
-          {/* Step 1: Date Selection */}
-          <div className="space-y-4 border-b border-white/10 pb-8">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+          {/* Left Workbench Panel */}
+          <div className="rounded-lg border border-[#D8DCD5] bg-white p-5 sm:p-6">
+            <DateDurationBar
+              date={date}
+              todayHk={todayHk}
+              quickDates={quickDates}
+              duration={duration}
+              onSelectDate={handleSelectDate}
+              onSelectDuration={handleSelectDuration}
+            />
+
+            <TimetableGrid
+              date={date}
+              todayHk={todayHk}
+              duration={duration}
+              loadingAvailability={loadingAvailability}
+              availabilityError={availabilityError}
+              availableSlotCount={availableSlotCount}
+              slotStates={slotStates}
+              nonPastGroups={nonPastGroups}
+              effectivePeriod={effectivePeriod}
+              visibleSlots={visibleSlots}
+              hiddenPastCount={hiddenPastCount}
+              effectiveSelectedSlot={effectiveSelectedSlot}
+              onRetryAvailability={() => setReloadToken((token) => token + 1)}
+              onSelectDate={handleSelectDate}
+              onSelectPeriod={setPeriodFilter}
+              onSelectSlot={handleSelectSlot}
+            />
+
+            {/* Step 4: Contact Details */}
+            <div className="space-y-4 pt-6">
               <div>
-                <span className="text-[11px] font-bold tracking-[0.22em] text-[#f4ba3b]">
-                  STEP 01 · 選擇日期
-                </span>
-                <p className="mt-1 text-lg font-black">
-                  {date ? `${formatDateZh(date)}（${date}）` : "載入日期中..."}
-                </p>
-              </div>
-
-              <label className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#131310] px-3.5 py-2.5 text-xs text-[#aaa69c] focus-within:border-[#f4ba3b]">
-                <span className="whitespace-nowrap font-bold">其他日期</span>
-                <input
-                  required
-                  type="date"
-                  min={todayHk || undefined}
-                  value={date}
-                  onChange={(event) => handleSelectDate(event.target.value)}
-                  className="bg-transparent font-[family-name:var(--font-mono)] text-xs font-bold text-[#f5f0e8] outline-none"
-                />
-              </label>
-            </div>
-
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-              {quickDates.length === 0
-                ? Array.from({ length: 7 }).map((_, index) => (
-                    <div
-                      key={index}
-                      className="h-[74px] animate-pulse rounded-2xl bg-white/[0.04]"
-                    />
-                  ))
-                : quickDates.map((itemDate, index) => {
-                    const label = formatQuickDateLabel(itemDate, index);
-                    const isSelected = date === itemDate;
-                    return (
-                      <button
-                        key={itemDate}
-                        type="button"
-                        onClick={() => handleSelectDate(itemDate)}
-                        className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-3 text-center transition ${
-                          isSelected
-                            ? "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_8px_24px_rgba(244,186,59,0.22)]"
-                            : "border-white/10 bg-[#141411] text-[#d7d2c8] hover:border-[#f4ba3b]/50 hover:bg-[#1e1e18]"
-                        }`}
-                      >
-                        <span
-                          className={`text-[10px] font-bold ${
-                            isSelected ? "text-[#11110f]/75" : "text-[#8f8b81]"
-                          }`}
-                        >
-                          {label.top}
-                        </span>
-                        <span className="mt-0.5 font-[family-name:var(--font-display)] text-xl font-black leading-none">
-                          {label.dayNum}
-                        </span>
-                        <span
-                          className={`mt-1 text-[10px] ${
-                            isSelected ? "text-[#11110f]/75" : "text-[#8f8b81]"
-                          }`}
-                        >
-                          {label.month}
-                        </span>
-                      </button>
-                    );
-                  })}
-            </div>
-          </div>
-
-          {/* Step 2: Duration & Time Slots */}
-          <div className="space-y-5 border-b border-white/10 py-8">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-              <div>
-                <span className="text-[11px] font-bold tracking-[0.22em] text-[#f4ba3b]">
-                  STEP 02 · 選擇時數及開始時間
-                </span>
-                <p className="mt-1 text-xs text-[#aaa69c]">
-                  {loadingAvailability
-                    ? "讀取即時時段中..."
-                    : availabilityError
-                      ? "暫時未能讀取空檔"
-                      : availableSlotCount > 0
-                        ? `當日有 ${availableSlotCount} 個可預約開始時段（支援連續 ${duration} 小時）`
-                        : `當日已無連續 ${duration} 小時空檔，可嘗試調短時數或改選其他日期`}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-xs font-bold text-[#aaa69c]">
-                  預約時數：
-                </span>
-                {DURATIONS.map((hours) => {
-                  const active = duration === hours;
-                  return (
-                    <button
-                      key={hours}
-                      type="button"
-                      onClick={() => handleSelectDuration(hours)}
-                      className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                        active
-                          ? "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f]"
-                          : "border-white/10 bg-[#141411] text-[#cfcabe] hover:border-[#f4ba3b]/50"
-                      }`}
-                    >
-                      {hours} 小時
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {availabilityError && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e56a45]/35 bg-[#e56a45]/10 px-4 py-3 text-xs text-[#f4b39f]">
-                <span>{availabilityError}</span>
-                <button
-                  type="button"
-                  onClick={() => setReloadToken((token) => token + 1)}
-                  className="rounded-lg border border-[#e56a45]/50 px-3 py-1.5 font-bold text-[#f5f0e8] transition hover:bg-[#e56a45]/20"
-                >
-                  重新載入
-                </button>
-              </div>
-            )}
-
-            {/* Compact 24-Hour Availability Overview Bar */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#141411] p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-[11px] font-bold tracking-[0.14em] text-[#aaa69c]">
-                    24H 狀態一覽
-                  </span>
-                  {effectiveSelectedSlot && (
-                    <span className="rounded-full bg-[#f4ba3b]/15 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-bold text-[#f4ba3b]">
-                      {formatTimeRange(effectiveSelectedSlot, duration)}
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#8f8b81]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <i className="h-2 w-2 rounded-full bg-[#9db7a5]" />
-                    可選
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <i className="h-2 w-2 rounded-full bg-[#f4ba3b]" />
-                    已選
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <i className="h-2 w-2 rounded-full bg-[#e56a45]" />
-                    已預約
-                  </span>
-                </div>
-              </div>
-
-              <div
-                className="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-1"
-                role="group"
-                aria-label="24 小時空檔狀態條"
-              >
-                {SLOTS.map((time) => {
-                  const state = slotStates.get(time) ?? "available";
-                  const isInRange = isSlotInSelectedRange(
-                    time,
-                    effectiveSelectedSlot,
-                    duration,
-                  );
-                  const canClick =
-                    Boolean(date) &&
-                    !loadingAvailability &&
-                    !availabilityError &&
-                    state === "available";
-
-                  let barClass = "bg-[#9db7a5]/45 hover:bg-[#f4ba3b]/80";
-                  if (loadingAvailability || !date) {
-                    barClass = "animate-pulse bg-white/[0.08]";
-                  } else if (isInRange) {
-                    barClass =
-                      "bg-[#f4ba3b] shadow-[0_0_10px_rgba(244,186,59,0.45)]";
-                  } else if (state === "booked") {
-                    barClass = "bg-[#e56a45]/65";
-                  } else if (state === "insufficient") {
-                    barClass = "bg-white/15";
-                  } else if (state === "past") {
-                    barClass = "bg-white/[0.05]";
-                  }
-
-                  return (
-                    <button
-                      key={time}
-                      type="button"
-                      disabled={!canClick}
-                      title={`${time} · ${
-                        state === "available"
-                          ? "可預約"
-                          : state === "booked"
-                            ? "已被預約"
-                            : state === "insufficient"
-                              ? `空檔不足 ${duration} 小時`
-                              : "已過時段"
-                      }`}
-                      onClick={() => {
-                        setSelectedSlot(time);
-                        if (!visibleSlots.includes(time)) {
-                          setPeriodFilter("all");
-                        }
-                        setError("");
-                      }}
-                      className={`h-6 rounded-[4px] transition ${barClass} ${
-                        canClick ? "cursor-pointer" : "cursor-default"
-                      }`}
-                    />
-                  );
-                })}
-              </div>
-
-              <div className="mt-2 flex justify-between font-[family-name:var(--font-mono)] text-[10px] text-[#6d6a62]">
-                <span>00:00</span>
-                <span>06:00</span>
-                <span>12:00</span>
-                <span>18:00</span>
-                <span>24:00</span>
-              </div>
-            </div>
-
-            {/* Period Filter + Sleek Compact Time Pills */}
-            {loadingAvailability || !date ? (
-              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                {Array.from({ length: 8 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="h-11 animate-pulse rounded-xl bg-white/[0.04]"
-                  />
-                ))}
-              </div>
-            ) : nonPastGroups.length === 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#141411] px-5 py-5">
-                <div>
-                  <p className="text-sm font-bold text-[#f5f0e8]">
-                    今日所有開始時段已結束
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#8f8b81]">
-                    你可以即時預約明日凌晨 00:00 起嘅任何時段。
-                  </p>
-                </div>
-                {todayHk && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSelectDate(addDaysToDateString(todayHk, 1))
-                    }
-                    className="rounded-full bg-[#f4ba3b] px-4 py-2 text-xs font-black text-[#11110f] transition hover:bg-[#f7c85c]"
-                  >
-                    切換至明日 →
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  {nonPastGroups.length > 1 ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setPeriodFilter("all")}
-                        className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                          effectivePeriod === "all"
-                            ? "bg-white/15 text-[#f5f0e8]"
-                            : "text-[#8f8b81] hover:bg-white/[0.06] hover:text-[#cfcabe]"
-                        }`}
-                      >
-                        全部
-                      </button>
-                      {nonPastGroups.map((group) => {
-                        const active = effectivePeriod === group.label;
-                        return (
-                          <button
-                            key={group.label}
-                            type="button"
-                            onClick={() => setPeriodFilter(group.label)}
-                            className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                              active
-                                ? "bg-white/15 text-[#f5f0e8]"
-                                : "text-[#8f8b81] hover:bg-white/[0.06] hover:text-[#cfcabe]"
-                            }`}
-                          >
-                            {group.label}
-                            <span className="ml-1 font-[family-name:var(--font-mono)] text-[10px] opacity-65">
-                              {group.range.slice(0, 2)}–{group.range.slice(8, 10)}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <span className="text-xs font-bold text-[#cfcabe]">
-                      今日餘下時段
-                    </span>
-                  )}
-
-                  {hiddenPastCount > 0 && (
-                    <span className="text-[11px] text-[#706d65]">
-                      已隱藏 {hiddenPastCount} 個已過時段
-                    </span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                  {visibleSlots.map((time) => {
-                    const state = slotStates.get(time) ?? "available";
-                    const isSelectedStart = effectiveSelectedSlot === time;
-                    const isInRange = isSlotInSelectedRange(
-                      time,
-                      effectiveSelectedSlot,
-                      duration,
-                    );
-                    const disabled =
-                      Boolean(availabilityError) || state !== "available";
-
-                    let pillStyle =
-                      "border-white/12 bg-[#141411] text-[#f5f0e8] hover:border-[#f4ba3b] hover:bg-[#f4ba3b]/10";
-                    let dotClass = "bg-[#9db7a5]";
-
-                    if (isSelectedStart) {
-                      pillStyle =
-                        "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f] shadow-[0_6px_20px_rgba(244,186,59,0.28)]";
-                      dotClass = "bg-[#11110f]";
-                    } else if (isInRange) {
-                      pillStyle =
-                        "border-[#f4ba3b]/60 bg-[#f4ba3b]/15 text-[#f4ba3b]";
-                      dotClass = "bg-[#f4ba3b]";
-                    } else if (state === "booked") {
-                      pillStyle =
-                        "cursor-not-allowed border-[#e56a45]/20 bg-[#e56a45]/[0.06] text-[#e56a45]/55 line-through";
-                      dotClass = "bg-[#e56a45]/70";
-                    } else if (state === "insufficient") {
-                      pillStyle =
-                        "cursor-not-allowed border-dashed border-white/10 bg-transparent text-[#6f6c64]";
-                      dotClass = "bg-white/25";
-                    }
-
-                    return (
-                      <button
-                        key={time}
-                        type="button"
-                        disabled={disabled}
-                        title={
-                          state === "insufficient"
-                            ? `空檔不足 ${duration} 小時，可嘗試縮短時數`
-                            : state === "booked"
-                              ? "此小時已被預約"
-                              : `選擇 ${formatTimeRange(time, duration)}`
-                        }
-                        onClick={() => {
-                          setSelectedSlot(time);
-                          setError("");
-                        }}
-                        aria-pressed={isSelectedStart}
-                        className={`flex h-11 items-center justify-center gap-2 rounded-xl border px-3 font-[family-name:var(--font-mono)] text-sm font-bold transition ${pillStyle}`}
-                      >
-                        <i className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
-                        <span>{time}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {effectiveSelectedSlot &&
-              timeToMinutes(effectiveSelectedSlot) + duration * 60 > 24 * 60 && (
-                <p className="rounded-xl border border-[#f4ba3b]/30 bg-[#f4ba3b]/10 px-4 py-2.5 text-xs text-[#fce29f]">
-                  跨午夜預約：已選擇{" "}
-                  <span className="font-[family-name:var(--font-mono)] font-bold">
-                    {formatTimeRange(effectiveSelectedSlot, duration)}
-                  </span>
-                  ，時段會自動延伸至翌日。
-                </p>
-              )}
-          </div>
-
-          {/* Step 3: Contact Details + Summary */}
-          <div className="grid gap-8 pt-8 lg:grid-cols-[1.35fr_1fr]">
-            <div className="space-y-5">
-              <div>
-                <span className="text-[11px] font-bold tracking-[0.22em] text-[#f4ba3b]">
-                  STEP 03 · 填寫聯絡資料
-                </span>
-                <p className="mt-1 text-xs text-[#aaa69c]">
-                  方便核對 PayMe 付款及有需要時經 WhatsApp / 電郵聯絡你。
+                <h2 className="text-sm font-bold text-[#141615]">4. 聯絡資料</h2>
+                <p className="mt-0.5 text-xs text-[#5F6560]">
+                  用於核對 PayMe 付款及發送預約確認電郵
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-xs font-bold text-[#cfcabe]">
-                    聯絡人 / 樂隊名稱 <span className="text-[#f4ba3b]">*</span>
+                  <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
+                    聯絡人 / 樂隊名稱 <span className="text-[#C83E2B]">*</span>
                   </span>
                   <input
                     required
@@ -907,13 +399,13 @@ export function BookingSection() {
                     placeholder="例如：阿明 / The Echoes"
                     value={contactName}
                     onChange={(event) => setContactNameInput(event.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#131310] px-4 py-3.5 text-sm text-[#f5f0e8] outline-none placeholder:text-[#66635b] focus:border-[#f4ba3b]"
+                    className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 text-sm text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-2 block text-xs font-bold text-[#cfcabe]">
-                    WhatsApp / 電話 <span className="text-[#f4ba3b]">*</span>
+                  <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
+                    WhatsApp / 電話 <span className="text-[#C83E2B]">*</span>
                   </span>
                   <input
                     required
@@ -922,14 +414,14 @@ export function BookingSection() {
                     placeholder="例如：9123 4567"
                     value={contactPhone}
                     onChange={(event) => setContactPhone(event.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#131310] px-4 py-3.5 font-[family-name:var(--font-mono)] text-sm text-[#f5f0e8] outline-none placeholder:font-sans placeholder:text-[#66635b] focus:border-[#f4ba3b]"
+                    className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 font-[family-name:var(--font-mono)] text-sm text-[#141615] outline-none placeholder:font-sans placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="mb-2 block text-xs font-bold text-[#cfcabe]">
-                  聯絡電郵 <span className="text-[#f4ba3b]">*</span>
+                <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
+                  聯絡電郵 <span className="text-[#C83E2B]">*</span>
                 </span>
                 <input
                   required
@@ -937,102 +429,39 @@ export function BookingSection() {
                   placeholder="you@band.com"
                   value={email}
                   onChange={(event) => setEmailInput(event.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#131310] px-4 py-3.5 text-sm text-[#f5f0e8] outline-none placeholder:text-[#66635b] focus:border-[#f4ba3b]"
+                  className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 text-sm text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
                 />
-                <span className="mt-1.5 block text-[11px] text-[#8f8b81]">
-                  預約確認通知會寄到此電郵；如已登入 Google 帳戶會自動連結「我的預約」。
+                <span className="mt-1 block text-[11px] text-[#6F7570]">
+                  預約確認通知會寄到此電郵；登入 Google 帳戶可於「我的預約」隨時查看。
                 </span>
               </label>
 
               <label className="block">
-                <span className="mb-2 block text-xs font-bold text-[#cfcabe]">
+                <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
                   備註（選填）
                 </span>
                 <textarea
                   rows={2}
                   maxLength={300}
-                  placeholder="例如：預計人數、需要額外 mic 架或結他線等..."
+                  placeholder="例如：預計人數、需要額外 mic 架或結他線等"
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
-                  className="w-full resize-none rounded-xl border border-white/10 bg-[#131310] px-4 py-3 text-sm text-[#f5f0e8] outline-none placeholder:text-[#66635b] focus:border-[#f4ba3b]"
+                  className="w-full resize-none rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 text-sm text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
                 />
               </label>
             </div>
-
-            {/* Summary Card */}
-            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#141411] p-6">
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.2em] text-[#aaa69c]">
-                  預約摘要
-                </p>
-                <p className="mt-2 text-lg font-black text-[#f5f0e8]">
-                  {ROOM_NAME}
-                </p>
-
-                <dl className="mt-5 space-y-3 border-y border-white/10 py-5 text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-[#8f8b81]">日期</dt>
-                    <dd className="font-bold">
-                      {date ? `${date} (${formatDateZh(date)})` : "未選擇"}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-[#8f8b81]">排練時段</dt>
-                    <dd className="font-[family-name:var(--font-mono)] font-bold text-[#f4ba3b]">
-                      {effectiveSelectedSlot
-                        ? `${effectiveSelectedSlot} – ${formatEndTime(effectiveSelectedSlot, duration)}`
-                        : "請於上方點選時段"}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-[#8f8b81]">收費明細</dt>
-                    <dd className="text-[#cfcabe]">
-                      HK${HOURLY_PRICE_HKD} × {duration} 小時
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="mt-5 flex items-baseline justify-between">
-                  <span className="text-xs font-bold tracking-[0.14em] text-[#aaa69c]">
-                    總計
-                  </span>
-                  <p className="font-[family-name:var(--font-display)] text-4xl font-black text-[#f5f0e8]">
-                    <span className="mr-1 text-base font-bold text-[#f4ba3b]">
-                      HK$
-                    </span>
-                    {totalAmount}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-3">
-                {error && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-[#e56a45]/35 bg-[#e56a45]/10 px-3.5 py-2.5 text-xs leading-5 text-[#f4b39f]"
-                  >
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={!canSubmit}
-                  className="w-full rounded-full bg-[#f4ba3b] px-6 py-4 text-sm font-black tracking-[0.06em] text-[#11110f] shadow-[0_8px_28px_rgba(244,186,59,0.22)] transition hover:bg-[#f7c85c] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-                >
-                  {submitting
-                    ? "提交預約中..."
-                    : effectiveSelectedSlot
-                      ? `提交預約申請（HK$${totalAmount}） →`
-                      : "請先選擇開始時段"}
-                </button>
-
-                <p className="text-center text-[11px] leading-5 text-[#8f8b81]">
-                  提交後即時保留時段待核實，完成 PayMe 付款後將收到確認電郵。
-                </p>
-              </div>
-            </div>
           </div>
+
+          {/* Right Sticky Summary Ticket */}
+          <BookingSummaryTicket
+            date={date}
+            duration={duration}
+            effectiveSelectedSlot={effectiveSelectedSlot}
+            totalAmount={totalAmount}
+            error={error}
+            canSubmit={canSubmit}
+            submitting={submitting}
+          />
         </form>
       )}
     </section>

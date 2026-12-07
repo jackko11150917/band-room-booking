@@ -7,9 +7,9 @@ import {
   formatBookingRef,
   formatDateZh,
   formatTimeRange,
-  getStatusMeta,
   isPendingStatus,
 } from "@/lib/booking";
+import { StatusBadge } from "@/components/StatusBadge";
 import { BookingActions } from "./BookingActions";
 
 type FilterTab = "all" | "pending" | "confirmed" | "closed";
@@ -98,54 +98,58 @@ export function AdminDashboard({
   ];
 
   return (
-    <div className="mt-8 space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+    <div className="mt-6 space-y-5">
+      {/* KPI Strip */}
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div
-          className={`rounded-2xl border p-5 ${
+          className={`rounded-lg border p-4 ${
             stats.pending > 0
-              ? "border-[#f4ba3b]/40 bg-[#f4ba3b]/[0.08]"
-              : "border-white/10 bg-[#1b1b17]"
+              ? "border-[#F59E0B]/45 bg-[#FFFBEB]"
+              : "border-[#D8DCD5] bg-white"
           }`}
         >
-          <p className="text-xs font-bold text-[#aaa69c]">待核實付款</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-black text-[#f4ba3b]">
+          <dt className="text-xs font-medium text-[#5F6560]">待核實付款</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#B45309] tabular-nums">
             {stats.pending}
+          </dd>
+          <p className="mt-1 text-[11px] text-[#6F7570]">
+            請核對 PayMe 備註編號
           </p>
-          <p className="mt-1 text-[11px] text-[#8f8b81]">請核對 PayMe 備註編號</p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#1b1b17] p-5">
-          <p className="text-xs font-bold text-[#aaa69c]">今日有效預約</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-black text-[#f5f0e8]">
+        <div className="rounded-lg border border-[#D8DCD5] bg-white p-4">
+          <dt className="text-xs font-medium text-[#5F6560]">今日有效預約</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#141615] tabular-nums">
             {stats.today}
-          </p>
-          <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#8f8b81]">
+          </dd>
+          <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#6F7570] tabular-nums">
             {todayHk}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#1b1b17] p-5">
-          <p className="text-xs font-bold text-[#aaa69c]">已確認預約</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-black text-[#9db7a5]">
+        <div className="rounded-lg border border-[#D8DCD5] bg-white p-4">
+          <dt className="text-xs font-medium text-[#5F6560]">已確認預約</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#15803D] tabular-nums">
             {stats.confirmed}
-          </p>
-          <p className="mt-1 text-[11px] text-[#8f8b81]">最近 100 筆紀錄</p>
+          </dd>
+          <p className="mt-1 text-[11px] text-[#6F7570]">最近 100 筆紀錄</p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#1b1b17] p-5">
-          <p className="text-xs font-bold text-[#aaa69c]">已確認總收入</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-black text-[#f5f0e8]">
-            <span className="mr-1 text-base font-bold text-[#f4ba3b]">HK$</span>
+        <div className="rounded-lg border border-[#D8DCD5] bg-white p-4">
+          <dt className="text-xs font-medium text-[#5F6560]">已確認總收入</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#141615] tabular-nums">
+            <span className="mr-1 text-sm font-semibold text-[#5F6560]">
+              HK$
+            </span>
             {stats.confirmedRevenue.toLocaleString("en-US")}
-          </p>
-          <p className="mt-1 text-[11px] text-[#8f8b81]">以已確認時數計算</p>
+          </dd>
+          <p className="mt-1 text-[11px] text-[#6F7570]">以已確認時數計算</p>
         </div>
-      </div>
+      </dl>
 
       {/* Filter Tabs + Search */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-[#1b1b17] p-4 lg:flex-row lg:items-center">
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#D8DCD5] bg-white p-3.5 lg:flex-row lg:items-center">
+        <div className="flex flex-wrap gap-1.5">
           {tabs.map((tab) => {
             const active = filter === tab.id;
             return (
@@ -153,16 +157,18 @@ export function AdminDashboard({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "border-[#f4ba3b] bg-[#f4ba3b] text-[#11110f]"
-                    : "border-white/10 bg-[#141411] text-[#cfcabe] hover:border-white/25"
+                    ? "border-[#141615] bg-[#141615] text-white"
+                    : "border-[#D8DCD5] bg-[#F8F9F7] text-[#4E534F] hover:border-[#141615] hover:text-[#141615]"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] ${
-                    active ? "bg-[#11110f]/15 text-[#11110f]" : "bg-white/[0.06] text-[#aaa69c]"
+                  className={`rounded px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tabular-nums ${
+                    active
+                      ? "bg-white/15 text-white"
+                      : "bg-[#E9EBE6] text-[#5F6560]"
                   }`}
                 >
                   {tab.count}
@@ -178,79 +184,62 @@ export function AdminDashboard({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="搜尋編號、姓名、電話、電郵或日期..."
-            className="w-full rounded-xl border border-white/10 bg-[#131310] px-4 py-2.5 text-xs text-[#f5f0e8] outline-none placeholder:text-[#6d6a62] focus:border-[#f4ba3b]"
+            className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2 text-xs text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
           />
         </div>
       </div>
 
-      {/* Booking Cards */}
+      {/* Booking List */}
       {filteredBookings.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#1b1b17] px-6 py-14 text-center text-sm text-[#aaa69c]">
+        <div className="rounded-lg border border-[#D8DCD5] bg-white px-6 py-12 text-center text-sm text-[#5F6560]">
           {bookings.length === 0
-            ? "暫時未有任何 booking 紀錄。"
-            : "搵唔到符合條件嘅 booking。"}
+            ? "暫時未有任何預約紀錄。"
+            : "搵唔到符合條件嘅預約。"}
         </div>
       ) : (
-        <div className="space-y-3.5">
+        <div className="divide-y divide-[#D8DCD5] overflow-hidden rounded-lg border border-[#D8DCD5] bg-white">
           {filteredBookings.map((booking) => {
             const ref = formatBookingRef(booking.id);
-            const meta = getStatusMeta(booking.status);
             const amount = calculateAmount(booking.duration_hours);
             const waHref = booking.contact_phone
               ? buildWhatsAppHref(booking.contact_phone)
               : null;
 
-            const badgeStyle =
-              meta.tone === "confirmed"
-                ? "border-[#9db7a5]/40 bg-[#9db7a5]/10 text-[#c9e2d1]"
-                : meta.tone === "rejected"
-                  ? "border-[#e56a45]/40 bg-[#e56a45]/10 text-[#f2b09a]"
-                  : meta.tone === "cancelled"
-                    ? "border-white/15 bg-white/[0.04] text-[#8f8b81]"
-                    : "border-[#f4ba3b]/40 bg-[#f4ba3b]/10 text-[#f4ba3b]";
-
             return (
-              <article
-                key={booking.id}
-                className="rounded-2xl border border-white/10 bg-[#1b1b17] p-5 transition hover:border-white/15"
-              >
-                <div className="grid gap-5 lg:grid-cols-[1.2fr_1.2fr_auto] lg:items-center">
+              <article key={booking.id} className="p-4 sm:p-5">
+                <div className="grid gap-4 lg:grid-cols-[1.15fr_1.25fr_auto] lg:items-center">
                   {/* Ref, Date, Time, Amount */}
                   <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-[family-name:var(--font-mono)] text-sm font-bold text-[#f4ba3b]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-[family-name:var(--font-mono)] text-sm font-semibold text-[#1D4ED8] tabular-nums">
                         {ref}
                       </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeStyle}`}
-                      >
-                        {meta.label}
-                      </span>
-                      <span className="rounded-full border border-white/10 bg-[#141411] px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[#f5f0e8]">
+                      <StatusBadge status={booking.status} />
+                      <span className="rounded bg-[#E9EBE6] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[#141615] tabular-nums">
                         HK${amount}
                       </span>
                     </div>
 
-                    <p className="mt-2.5 text-base font-black text-[#f5f0e8]">
+                    <p className="mt-2 text-sm font-bold text-[#141615] tabular-nums">
                       {booking.booking_date}（{formatDateZh(booking.booking_date)}）
                     </p>
-                    <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs text-[#cfcabe]">
-                      {formatTimeRange(booking.start_time, booking.duration_hours)} ·{" "}
-                      {booking.duration_hours} 小時
+                    <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs text-[#4E534F] tabular-nums">
+                      {formatTimeRange(booking.start_time, booking.duration_hours)}{" "}
+                      （{booking.duration_hours} 小時）
                     </p>
                   </div>
 
                   {/* Customer Contact Details */}
-                  <div className="space-y-1.5 text-xs">
+                  <div className="space-y-1 text-xs">
                     {booking.contact_name && (
-                      <p className="text-sm font-bold text-[#f5f0e8]">
+                      <p className="text-sm font-semibold text-[#141615]">
                         {booking.contact_name}
                       </p>
                     )}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#aaa69c]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#5F6560]">
                       <a
                         href={`mailto:${booking.contact_email}`}
-                        className="break-all transition hover:text-[#f4ba3b]"
+                        className="break-all transition hover:text-[#1D4ED8]"
                       >
                         {booking.contact_email}
                       </a>
@@ -258,7 +247,7 @@ export function AdminDashboard({
                         <span className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)]">
                           <a
                             href={`tel:${booking.contact_phone.replace(/\s+/g, "")}`}
-                            className="text-[#f5f0e8] transition hover:text-[#f4ba3b]"
+                            className="font-medium text-[#141615] transition hover:text-[#1D4ED8]"
                           >
                             {booking.contact_phone}
                           </a>
@@ -267,23 +256,23 @@ export function AdminDashboard({
                               href={waHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded-md border border-[#9db7a5]/35 bg-[#9db7a5]/10 px-2 py-0.5 font-sans text-[10px] font-bold text-[#c9e2d1] transition hover:bg-[#9db7a5]/20"
+                              className="rounded border border-[#15803D]/35 bg-[#ECFDF3] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#15803D] transition hover:bg-[#DCFCE7]"
                             >
-                              WhatsApp ↗
+                              WhatsApp
                             </a>
                           )}
                         </span>
                       )}
                     </div>
                     {booking.notes && (
-                      <p className="rounded-lg bg-[#141411] px-3 py-2 text-[11px] leading-5 text-[#cfcabe]">
+                      <p className="mt-1 rounded bg-[#F8F9F7] px-2.5 py-1.5 text-[11px] leading-5 text-[#4E534F]">
                         備註：{booking.notes}
                       </p>
                     )}
                   </div>
 
                   {/* Actions */}
-                  <div className="border-t border-white/[0.08] pt-4 lg:border-t-0 lg:pt-0">
+                  <div className="border-t border-[#E9EBE6] pt-3 lg:border-t-0 lg:pt-0">
                     <BookingActions id={booking.id} status={booking.status} />
                   </div>
                 </div>

@@ -16,10 +16,10 @@ export const SLOTS = Array.from(
 export const SLOT_SET = new Set<string>(SLOTS);
 
 export const SLOT_GROUPS = [
-  { label: "深夜", range: "00:00 – 05:00", slots: SLOTS.slice(0, 6) },
-  { label: "早上", range: "06:00 – 11:00", slots: SLOTS.slice(6, 12) },
-  { label: "下午", range: "12:00 – 17:00", slots: SLOTS.slice(12, 18) },
-  { label: "晚上", range: "18:00 – 23:00", slots: SLOTS.slice(18, 24) },
+  { label: "深夜", range: "00:00 – 05:00", shortRange: "00–05", slots: SLOTS.slice(0, 6) },
+  { label: "早上", range: "06:00 – 11:00", shortRange: "06–11", slots: SLOTS.slice(6, 12) },
+  { label: "下午", range: "12:00 – 17:00", shortRange: "12–17", slots: SLOTS.slice(12, 18) },
+  { label: "晚上", range: "18:00 – 23:00", shortRange: "18–23", slots: SLOTS.slice(18, 24) },
 ] as const;
 
 export const PENDING_BOOKING_STATUSES = [
@@ -91,6 +91,7 @@ export function formatDateZh(date: string): string {
     month: "short",
     day: "numeric",
     weekday: "short",
+    timeZone: "UTC",
   }).format(new Date(`${date}T12:00:00Z`));
 }
 

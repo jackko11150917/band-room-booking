@@ -4,6 +4,7 @@ import { sql } from "@vercel/postgres";
 import { authOptions } from "@/lib/auth";
 import { ensureSchema } from "@/lib/db";
 import { type BookingRecord, getHongKongNow } from "@/lib/booking";
+import { AuthGateCard } from "@/components/AuthGateCard";
 import { Navbar } from "@/components/Navbar";
 import { AdminLogin } from "./AdminLogin";
 import { AdminDashboard } from "./AdminDashboard";
@@ -16,38 +17,37 @@ export default async function AdminPage() {
 
   if (!session.user.isAdmin) {
     return (
-      <div className="flex min-h-screen flex-col">
-        <Navbar showSectionLinks={false} />
-        <main className="grid flex-1 place-items-center px-5 py-16">
-          <div className="w-full max-w-md rounded-[2rem] border border-white/10 bg-[#1b1b17] p-8 text-center shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:p-10">
-            <p className="text-xs font-bold tracking-[0.25em] text-[#e56a45]">
-              權限受限
-            </p>
-            <h1 className="mt-3 text-3xl font-black">你暫時未有後台權限</h1>
-            <p className="mt-3 text-sm leading-6 text-[#aaa69c]">
-              你已使用 {session.user.email} 登入。請管理員喺環境變數{" "}
-              <code className="rounded bg-white/10 px-1.5 py-0.5 text-xs text-[#f5f0e8]">
-                ADMIN_EMAILS
-              </code>{" "}
-              加入你嘅帳戶電郵。
-            </p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link
-                href="/my-bookings"
-                className="rounded-full bg-[#f4ba3b] px-6 py-3.5 text-xs font-black text-[#11110f]"
-              >
-                前往我的預約
-              </Link>
-              <Link
-                href="/"
-                className="rounded-full border border-white/15 px-6 py-3.5 text-xs font-bold text-[#cfcabe]"
-              >
-                返回預約頁面
-              </Link>
-            </div>
-          </div>
-        </main>
-      </div>
+      <AuthGateCard
+        title="未有後台權限"
+        description={
+          <>
+            你已使用{" "}
+            <strong className="font-semibold text-[#141615]">
+              {session.user.email}
+            </strong>{" "}
+            登入。請管理員喺環境變數{" "}
+            <code className="rounded bg-[#E9EBE6] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-xs text-[#141615]">
+              ADMIN_EMAILS
+            </code>{" "}
+            加入你嘅帳戶電郵。
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/my-bookings"
+            className="flex-1 rounded-md bg-[#1D4ED8] px-4 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+          >
+            前往我的預約
+          </Link>
+          <Link
+            href="/"
+            className="flex-1 rounded-md border border-[#C6CBC2] bg-white px-4 py-2.5 text-center text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
+          >
+            返回預約頁面
+          </Link>
+        </div>
+      </AuthGateCard>
     );
   }
 
@@ -86,27 +86,29 @@ export default async function AdminPage() {
     <div className="flex min-h-screen flex-col">
       <Navbar showSectionLinks={false} />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 lg:px-10 lg:py-12">
-        <header className="flex flex-col justify-between gap-4 border-b border-white/10 pb-8 sm:flex-row sm:items-end">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <header className="flex flex-col justify-between gap-4 border-b border-[#D8DCD5] pb-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold tracking-[0.25em] text-[#f4ba3b]">
-              TINY BAND ROOM / 管理後台
-            </p>
-            <h1 className="mt-2 text-3xl font-black sm:text-4xl">Booking 管理</h1>
-            <p className="mt-2 text-sm text-[#aaa69c]">
+            <h1 className="text-2xl font-black tracking-tight text-[#141615] sm:text-3xl">
+              預約管理後台
+            </h1>
+            <p className="mt-1 text-sm text-[#5F6560]">
               管理員：{session.user.email}
             </p>
           </div>
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-xs font-bold tracking-[0.08em] text-[#cfcabe] transition hover:border-[#f4ba3b] hover:text-[#f4ba3b]"
+            className="inline-flex items-center justify-center rounded-md border border-[#C6CBC2] bg-white px-4 py-2 text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
           >
             返回預約網站
           </Link>
         </header>
 
         {databaseError ? (
-          <div className="mt-8 rounded-2xl border border-[#e56a45]/40 bg-[#e56a45]/10 p-6 text-sm text-[#f2b09a]">
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-[#C83E2B]/35 bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+          >
             {databaseError}
           </div>
         ) : (

@@ -58,8 +58,8 @@ export function BookingActions({
   return (
     <div className="space-y-2">
       {confirmAction ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#e56a45]/35 bg-[#e56a45]/10 px-3 py-2">
-          <span className="text-xs font-bold text-[#f2b09a]">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#C83E2B]/35 bg-[#FEF2F2] px-3 py-2">
+          <span className="text-xs font-semibold text-[#991B1B]">
             {confirmAction === "reject"
               ? "確定拒絕並釋出時段？"
               : "確定取消此已確認預約？"}
@@ -68,7 +68,7 @@ export function BookingActions({
             type="button"
             disabled={busy}
             onClick={() => update(confirmAction)}
-            className="rounded-full bg-[#e56a45] px-3.5 py-1.5 text-xs font-bold text-[#11110f] transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-md bg-[#C83E2B] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#A63222] disabled:opacity-50"
           >
             {busy ? "處理中..." : "確定"}
           </button>
@@ -76,7 +76,7 @@ export function BookingActions({
             type="button"
             disabled={busy}
             onClick={() => setConfirmAction(null)}
-            className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold text-[#cfcabe] transition hover:text-[#f5f0e8]"
+            className="rounded-md border border-[#C6CBC2] bg-white px-2.5 py-1 text-xs font-semibold text-[#4E534F] transition hover:text-[#141615]"
           >
             返回
           </button>
@@ -89,7 +89,7 @@ export function BookingActions({
                 type="button"
                 disabled={busy}
                 onClick={() => update("confirm")}
-                className="rounded-full bg-[#9db7a5] px-4 py-2 text-xs font-black text-[#11110f] transition hover:bg-[#b1cab9] disabled:opacity-50"
+                className="rounded-md bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#166534] disabled:opacity-50"
               >
                 {busy ? "處理中..." : "核實付款並確認"}
               </button>
@@ -97,7 +97,7 @@ export function BookingActions({
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmAction("reject")}
-                className="rounded-full border border-[#e56a45]/50 px-4 py-2 text-xs font-bold text-[#e56a45] transition hover:bg-[#e56a45]/10 disabled:opacity-50"
+                className="rounded-md border border-[#C83E2B]/40 bg-white px-3.5 py-2 text-xs font-semibold text-[#C83E2B] transition hover:bg-[#FEF2F2] disabled:opacity-50"
               >
                 拒絕
               </button>
@@ -108,16 +108,16 @@ export function BookingActions({
               type="button"
               disabled={busy}
               onClick={() => setConfirmAction("cancel")}
-              className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold text-[#aaa69c] transition hover:border-[#e56a45]/60 hover:text-[#e56a45] disabled:opacity-50"
+              className="rounded-md border border-[#C6CBC2] bg-white px-3.5 py-2 text-xs font-semibold text-[#4E534F] transition hover:border-[#C83E2B] hover:text-[#C83E2B] disabled:opacity-50"
             >
-              取消預約並釋出時段
+              取消並釋出時段
             </button>
           )}
         </div>
       )}
 
       {message && (
-        <p role="status" className="text-xs text-[#cfcabe]">
+        <p role="status" className="text-xs text-[#4E534F]">
           {message}
         </p>
       )}
