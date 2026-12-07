@@ -32,11 +32,14 @@ npm test
    - `NEXTAUTH_SECRET` (a long random value)
    - `NEXTAUTH_URL` (your production URL)
    - `ADMIN_EMAILS` (comma-separated Google email addresses allowed into `/admin`)
-   - `RESEND_API_KEY` & `EMAIL_FROM` (optional — sends branded HTML status emails)
-   - `NEXT_PUBLIC_PAYME_PAYMENT_URL` (optional — official HTTPS PayMe payment link)
+   - `GMAIL_USER` & `GMAIL_APP_PASSWORD` (recommended — sends instant booking confirmation emails and admin notifications via Gmail SMTP; spaces in the 16-char App Password are stripped automatically)
+   - `EMAIL_FROM` (optional — custom display name, e.g. `Tiny Band Room <your-gmail@gmail.com>`)
+   - `RESEND_API_KEY` (optional fallback if not using Gmail SMTP)
+   - `NEXT_PUBLIC_PAYME_PAYMENT_URL` (your HTTPS PayMe PayLink, e.g. `https://payme.hsbc/xxxx` — renders a scannable QR code on desktop and a direct PayMe App link on mobile)
+   - `NEXT_PUBLIC_PAYME_ACCOUNT_NAME` & `NEXT_PUBLIC_PAYME_PHONE` (optional — displayed alongside the PayMe instructions)
 5. Redeploy after saving the variables.
 
-The first request/login automatically initializes/migrates the `app_users` and `bookings` tables. New bookings enter `PENDING_REVIEW`; verify the PayMe payment in your account, then confirm or reject the booking in `/admin`. Resend emails the customer after the status changes.
+The first request/login automatically initializes/migrates the `app_users` and `bookings` tables. New bookings enter `PENDING_REVIEW` and immediately email both the customer (with PayMe details) and studio admins. Verify the PayMe payment in your account, then confirm or reject the booking in `/admin` to send the final confirmation email.
 
 ## Clear test bookings
 

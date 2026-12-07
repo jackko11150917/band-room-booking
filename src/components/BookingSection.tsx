@@ -12,7 +12,7 @@ import {
   type AvailabilityBlock,
   calculateAmount,
   getHongKongNow,
-  getPayMePaymentUrl,
+  getPayMeConfig,
   getSlotState,
   getUpcomingDates,
   ROOM_ID,
@@ -89,7 +89,7 @@ export function BookingSection() {
   const [confirmed, setConfirmed] = useState<ConfirmedSubmission | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
-  const payMePaymentUrl = getPayMePaymentUrl();
+  const payMe = getPayMeConfig();
   const currentRequestKey = date ? `${date}:${reloadToken}` : "";
 
   useEffect(() => {
@@ -267,6 +267,8 @@ export function BookingSection() {
             error?: string;
             bookingRef?: string;
             amount?: number;
+            emailSent?: boolean;
+            emailWarning?: string;
           })
         : {};
 
@@ -305,6 +307,8 @@ export function BookingSection() {
         contactName: contactName.trim(),
         contactPhone: contactPhone.trim(),
         email: email.trim().toLowerCase(),
+        emailSent: result.emailSent === true,
+        emailWarning: result.emailWarning,
       });
     } catch (submitError) {
       setError(
@@ -338,7 +342,7 @@ export function BookingSection() {
         <BookingConfirmation
           confirmed={confirmed}
           copiedRef={copiedRef}
-          payMePaymentUrl={payMePaymentUrl}
+          payMe={payMe}
           isSignedIn={Boolean(session)}
           onCopyRef={handleCopyRef}
           onReset={handleResetForNewBooking}

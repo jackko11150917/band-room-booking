@@ -8,6 +8,7 @@ import {
   ROOM_ID,
   validateBookingInput,
 } from "@/lib/booking";
+import { sendBookingReceivedEmails } from "@/lib/email";
 
 export async function GET(request: Request) {
   const date = new URL(request.url).searchParams.get("date")?.trim() ?? "";
@@ -117,13 +118,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const bookingRef = formatBookingRef(inserted.rows[0].id);
+    const bookingId = inserted.rows[0].id;
+    const bookingRef = formatBookingRef(bookingId);
+    const emailResult = await sendBookingReceivedEmails({
+      id: bookingId,
+      bookingDate: date,
+      startTime: slot,
+      durationHours: duration,
+      contactEmail: email,
+      contactName,
+      contactPhone,
+      notes,
+    });
+
     return NextResponse.json(
       {
         ok: true,
         bookingRef,
         amount: calculateAmount(duration),
         status: "PENDING_REVIEW",
+        emailSent: emailResult.sent,
+        emailWarning: emailResult.warning,
       },
       { status: 201 },
     );

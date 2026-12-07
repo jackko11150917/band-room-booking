@@ -266,14 +266,30 @@ export function getStatusMeta(status: string): {
   return { label: status, tone: "pending", isPending: false };
 }
 
+export type PayMeConfig = {
+  paymentUrl: string | null;
+  accountName: string | null;
+  phone: string | null;
+};
+
 export function getPayMePaymentUrl(): string | null {
-  const value = process.env.NEXT_PUBLIC_PAYME_PAYMENT_URL;
+  const value = process.env.NEXT_PUBLIC_PAYME_PAYMENT_URL?.trim();
   if (!value) return null;
   try {
     return new URL(value).protocol === "https:" ? value : null;
   } catch {
     return null;
   }
+}
+
+export function getPayMeConfig(): PayMeConfig {
+  const accountName = process.env.NEXT_PUBLIC_PAYME_ACCOUNT_NAME?.trim() || null;
+  const phone = process.env.NEXT_PUBLIC_PAYME_PHONE?.trim() || null;
+  return {
+    paymentUrl: getPayMePaymentUrl(),
+    accountName,
+    phone,
+  };
 }
 
 export type BookingInputValidation =
