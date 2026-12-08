@@ -49,6 +49,9 @@ export function Navbar({ showSectionLinks = true }: { showSectionLinks?: boolean
             <a href="#book" className="whitespace-nowrap transition hover:text-ink">
               預約時間表
             </a>
+            <a href="#gear" className="whitespace-nowrap transition hover:text-ink">
+              場地與器材
+            </a>
             <a href="#location" className="whitespace-nowrap transition hover:text-ink">
               地點與地圖
             </a>
@@ -143,6 +146,13 @@ export function Navbar({ showSectionLinks = true }: { showSectionLinks?: boolean
               className="flex items-center justify-between rounded-md bg-accent px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-accent-hover"
             >
               <span>預約時間表</span>
+            </Link>
+            <Link
+              href="/#gear"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-between rounded-md border border-border bg-surface-subtle px-3.5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink"
+            >
+              <span>場地與器材</span>
             </Link>
             <Link
               href="/my-bookings"

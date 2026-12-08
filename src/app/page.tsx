@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { BookingSection } from "@/components/BookingSection";
+import { StudioGearSection } from "@/components/StudioGearSection";
 import {
   HOURLY_PRICE_HKD,
   ROOM_NAME,
@@ -78,10 +79,13 @@ export default function Home() {
         {/* Interactive Booking Workbench */}
         <BookingSection />
 
+        {/* Studio Photo & Gear List */}
+        <StudioGearSection />
+
         {/* Location & Map */}
         <section
           id="location"
-          className="border-t border-border bg-surface"
+          className="border-t border-border bg-bg"
         >
           <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.35fr] lg:px-8">
             <div className="space-y-4">
@@ -149,7 +153,7 @@ export default function Home() {
         {/* Concise Rules & Booking Guide */}
         <section
           id="rules"
-          className="border-t border-border bg-bg"
+          className="border-t border-border bg-surface"
         >
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
             <div>
