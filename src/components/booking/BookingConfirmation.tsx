@@ -5,6 +5,8 @@ import {
   formatDateZh,
   formatTimeRange,
   type PayMeConfig,
+  STUDIO_ADDRESS,
+  STUDIO_MAPS_URL,
 } from "@/lib/booking";
 import { PayMePaymentBox } from "./PayMePaymentBox";
 
@@ -104,6 +106,19 @@ export function BookingConfirmation({
             <dt className="text-xs text-ink-muted">通知電郵</dt>
             <dd className="mt-1 break-all font-semibold text-ink">
               {confirmed.email}
+            </dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-ink-muted">排練室地址</dt>
+            <dd className="mt-1 font-medium text-ink">
+              <a
+                href={STUDIO_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-border-strong underline-offset-4 transition hover:text-accent-ink"
+              >
+                {STUDIO_ADDRESS}
+              </a>
             </dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-border pt-3 sm:col-span-2">

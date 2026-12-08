@@ -25,9 +25,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tiny Band Room — 香港樂隊排練室即時預約",
+  title: "Tiny Band Room — 葵涌樂隊排練室即時預約",
   description:
-    "香港獨立樂隊排練室。每小時 HK$180，24 小時開放，即時查看空檔並線上預約。",
+    "葵涌瑞森工業大廈獨立樂隊排練室。每小時 HK$180，24 小時開放，即時查看空檔並線上預約。",
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('tbr-theme');var d=s==='dark'||(!s&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;

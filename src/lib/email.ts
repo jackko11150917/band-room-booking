@@ -7,6 +7,8 @@ import {
   formatTimeRange,
   getPayMeConfig,
   ROOM_NAME,
+  STUDIO_ADDRESS,
+  STUDIO_MAPS_URL,
 } from "@/lib/booking";
 import { configuredAdminEmails } from "@/lib/db";
 
@@ -153,6 +155,7 @@ export async function sendBookingReceivedEmails(
           <div><span style="color:#6F7570;">預約日期：</span><strong>${escapeHtml(formattedDate)}</strong></div>
           <div><span style="color:#6F7570;">排練時段：</span><strong>${escapeHtml(timeRange)}（${booking.durationHours} 小時）</strong></div>
           <div><span style="color:#6F7570;">應付總額：</span><strong>HK$${amount}</strong></div>
+          <div><span style="color:#6F7570;">排練室地址：</span><a href="${STUDIO_MAPS_URL}" style="color:#1D4ED8;text-decoration:underline;">${escapeHtml(STUDIO_ADDRESS)}</a></div>
         </div>
         ${payMeBlock}
         <p style="margin:22px 0 0;font-size:12px;color:#6F7570;">${ROOM_NAME}（24 小時全天候開放）</p>
@@ -257,6 +260,7 @@ export async function sendBookingStatusEmail(
           <div><span style="color:#6F7570;">預約日期：</span><strong>${escapeHtml(formattedDate)}</strong></div>
           <div><span style="color:#6F7570;">排練時段：</span><strong>${escapeHtml(timeRange)}（${booking.durationHours} 小時）</strong></div>
           <div><span style="color:#6F7570;">總費用：</span><strong>HK$${amount}</strong></div>
+          <div><span style="color:#6F7570;">排練室地址：</span><a href="${STUDIO_MAPS_URL}" style="color:#1D4ED8;text-decoration:underline;">${escapeHtml(STUDIO_ADDRESS)}</a></div>
         </div>
         <p style="margin:22px 0 0;font-size:12px;color:#6F7570;">${ROOM_NAME}（24 小時全天候開放）</p>
       </div>

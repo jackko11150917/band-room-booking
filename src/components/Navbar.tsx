@@ -49,11 +49,11 @@ export function Navbar({ showSectionLinks = true }: { showSectionLinks?: boolean
             <a href="#book" className="whitespace-nowrap transition hover:text-ink">
               預約時間表
             </a>
-            <a href="#rules" className="whitespace-nowrap transition hover:text-ink">
-              收費與須知
+            <a href="#location" className="whitespace-nowrap transition hover:text-ink">
+              地點與地圖
             </a>
-            <a href="#contact" className="whitespace-nowrap transition hover:text-ink">
-              聯絡我們
+            <a href="#rules" className="whitespace-nowrap transition hover:text-ink">
+              預約須知
             </a>
           </div>
         )}

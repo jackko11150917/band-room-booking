@@ -1,5 +1,10 @@
 export const ROOM_ID = "main";
 export const ROOM_NAME = "Tiny Band Room";
+export const STUDIO_DISTRICT = "葵涌";
+export const STUDIO_ADDRESS = "新界葵涌葵秀路 8–10 號瑞森工業大廈 20 樓 C1 室";
+export const STUDIO_MAPS_QUERY = "新界葵涌葵秀路8-10號 瑞森工業大廈";
+export const STUDIO_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STUDIO_MAPS_QUERY)}`;
+export const STUDIO_MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(STUDIO_MAPS_QUERY)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 export const HOURLY_PRICE_HKD = 180;
 export const OPEN_HOUR = 0;
 export const LAST_START_HOUR = 23;
