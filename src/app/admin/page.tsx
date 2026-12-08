@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
-import { sql } from "@vercel/postgres";
 import { authOptions } from "@/lib/auth";
-import { ensureSchema } from "@/lib/db";
+import { ensureSchema, sql } from "@/lib/db";
 import { type BookingRecord, getHongKongNow } from "@/lib/booking";
 import { AuthGateCard } from "@/components/AuthGateCard";
 import { Navbar } from "@/components/Navbar";

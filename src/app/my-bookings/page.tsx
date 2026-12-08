@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
-import { sql } from "@vercel/postgres";
 import { authOptions } from "@/lib/auth";
-import { ensureSchema } from "@/lib/db";
+import { ensureSchema, sql } from "@/lib/db";
 import {
   type BookingRecord,
   calculateAmount,
   formatBookingRef,
   formatDateZh,
   formatTimeRange,
-  getPayMePaymentUrl,
+  getPayMeConfig,
   getStatusMeta,
 } from "@/lib/booking";
 import { AuthGateCard } from "@/components/AuthGateCard";
@@ -17,6 +16,7 @@ import { Navbar } from "@/components/Navbar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LoginButton } from "@/app/login/LoginButton";
 import { MyBookingCancelButton } from "./MyBookingCancelButton";
+import { MyBookingPayMePanel } from "./MyBookingPayMePanel";
 
 export const instant = false;
 
@@ -72,7 +72,7 @@ export default async function MyBookingsPage() {
     databaseError = "暫時未能讀取你嘅預約紀錄，請稍後再試。";
   }
 
-  const payMePaymentUrl = getPayMePaymentUrl();
+  const payMe = getPayMeConfig();
   const pendingCount = bookings.filter(
     (b) => getStatusMeta(b.status).isPending,
   ).length;
@@ -180,41 +180,41 @@ export default async function MyBookingsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="space-y-1 text-xs text-ink-muted">
-                      {(booking.contact_name || booking.contact_phone) && (
-                        <p>
-                          聯絡人：
-                          <span className="font-medium text-ink">
-                            {[booking.contact_name, booking.contact_phone]
-                              .filter(Boolean)
-                              .join(" / ")}
-                          </span>
-                        </p>
-                      )}
-                      {booking.notes && (
-                        <p>
-                          備註：
-                          <span className="text-ink-secondary">
-                            {booking.notes}
-                          </span>
-                        </p>
+                  <div className="mt-4 space-y-4">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div className="space-y-1 text-xs text-ink-muted">
+                        {(booking.contact_name || booking.contact_phone) && (
+                          <p>
+                            聯絡人：
+                            <span className="font-medium text-ink">
+                              {[booking.contact_name, booking.contact_phone]
+                                .filter(Boolean)
+                                .join(" / ")}
+                            </span>
+                          </p>
+                        )}
+                        {booking.notes && (
+                          <p>
+                            備註：
+                            <span className="text-ink-secondary">
+                              {booking.notes}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+
+                      {meta.isPending && (
+                        <MyBookingCancelButton id={booking.id} />
                       )}
                     </div>
 
                     {meta.isPending && (
-                      <div className="flex flex-wrap items-center gap-2">
-                        {payMePaymentUrl && (
-                          <a
-                            href={payMePaymentUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-accent-hover"
-                          >
-                            打開 PayMe 付款
-                          </a>
-                        )}
-                        <MyBookingCancelButton id={booking.id} />
+                      <div className="border-t border-border-subtle pt-4">
+                        <MyBookingPayMePanel
+                          payMe={payMe}
+                          amount={amount}
+                          bookingRef={ref}
+                        />
                       </div>
                     )}
                   </div>

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { sql } from "@vercel/postgres";
 import { authOptions } from "@/lib/auth";
-import { ensureSchema } from "@/lib/db";
+import { ensureSchema, sql } from "@/lib/db";
 import { sendBookingStatusEmail } from "@/lib/email";
 
 type RouteContext = { params: Promise<{ id: string }> };

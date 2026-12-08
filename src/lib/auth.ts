@@ -1,7 +1,6 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { sql } from "@vercel/postgres";
-import { configuredAdminEmails, ensureSchema } from "@/lib/db";
+import { configuredAdminEmails, ensureSchema, sql } from "@/lib/db";
 
 export const authOptions: NextAuthOptions = {
   providers: [

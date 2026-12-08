@@ -1,4 +1,18 @@
-import { sql } from "@vercel/postgres";
+import { neon } from "@neondatabase/serverless";
+
+export async function sql<T = Record<string, unknown>>(
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+): Promise<{ rows: T[] }> {
+  const connectionString =
+    process.env.POSTGRES_URL ?? process.env.DATABASE_URL ?? "";
+  if (!connectionString) {
+    throw new Error("Missing POSTGRES_URL or DATABASE_URL environment variable.");
+  }
+  const query = neon(connectionString);
+  const rows = (await query(strings, ...values)) as T[];
+  return { rows };
+}
 
 let schemaReady: Promise<void> | undefined;
 

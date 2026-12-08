@@ -11,6 +11,7 @@ import { useSession } from "next-auth/react";
 import {
   type AvailabilityBlock,
   calculateAmount,
+  formatTimeRange,
   getHongKongNow,
   getPayMeConfig,
   getSlotState,
@@ -322,12 +323,14 @@ export function BookingSection() {
   }
 
   const totalAmount = calculateAmount(duration);
+  const contactComplete =
+    Boolean(contactName.trim()) &&
+    Boolean(contactPhone.trim()) &&
+    Boolean(email.trim());
   const canSubmit =
     Boolean(date) &&
     Boolean(effectiveSelectedSlot) &&
-    Boolean(contactName.trim()) &&
-    Boolean(contactPhone.trim()) &&
-    Boolean(email.trim()) &&
+    contactComplete &&
     !loadingAvailability &&
     !availabilityError &&
     !submitting &&
@@ -336,7 +339,9 @@ export function BookingSection() {
   return (
     <section
       id="book"
-      className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8"
+      className={`mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 lg:px-8 lg:pb-16 ${
+        !confirmed && effectiveSelectedSlot ? "pb-24" : "pb-16"
+      }`}
     >
       {confirmed ? (
         <BookingConfirmation
@@ -383,7 +388,7 @@ export function BookingSection() {
             />
 
             {/* Step 4: Contact Details */}
-            <div className="space-y-4 pt-6">
+            <div id="contact-details" className="scroll-mt-20 space-y-4 pt-6">
               <div>
                 <h2 className="text-sm font-bold text-ink">4. 聯絡資料</h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
@@ -466,6 +471,40 @@ export function BookingSection() {
             canSubmit={canSubmit}
             submitting={submitting}
           />
+
+          {/* Mobile Floating Quick Summary Bar */}
+          {effectiveSelectedSlot && (
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-nav-bg px-4 py-3 backdrop-blur-md lg:hidden">
+              <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate font-[family-name:var(--font-mono)] text-xs font-semibold text-accent-ink tabular-nums">
+                    {formatTimeRange(effectiveSelectedSlot, duration)}（
+                    {duration} 小時）
+                  </p>
+                  <p className="font-[family-name:var(--font-display)] text-lg font-bold leading-tight text-ink tabular-nums">
+                    HK${totalAmount}
+                  </p>
+                </div>
+
+                {canSubmit ? (
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="shrink-0 whitespace-nowrap rounded-md bg-accent px-4 py-2.5 text-xs font-bold text-white transition hover:bg-accent-hover disabled:opacity-50"
+                  >
+                    {submitting ? "提交中..." : "確認提交預約"}
+                  </button>
+                ) : (
+                  <a
+                    href="#contact-details"
+                    className="shrink-0 whitespace-nowrap rounded-md bg-accent px-4 py-2.5 text-xs font-bold text-white transition hover:bg-accent-hover"
+                  >
+                    填寫聯絡資料
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
         </form>
       )}
     </section>
