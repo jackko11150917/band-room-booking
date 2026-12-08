@@ -1,19 +1,17 @@
 import Link from "next/link";
 import { LoginStatus } from "./LoginStatus";
+import { ThemeToggle } from "./ThemeToggle";
 import { ROOM_NAME } from "@/lib/booking";
 
 export function Navbar({ showSectionLinks = true }: { showSectionLinks?: boolean }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D8DCD5] bg-[#F2F3F0]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-border bg-nav-bg backdrop-blur-sm">
       <nav
         aria-label="主導覽列"
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8"
+        className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8"
       >
-        <Link
-          href="/"
-          className="group flex items-center gap-2.5 text-[#141615]"
-        >
-          <span className="grid h-8 w-8 place-items-center rounded-md bg-[#141615] text-white transition group-hover:bg-[#1D4ED8]">
+        <Link href="/" className="group flex items-center gap-2.5 text-ink">
+          <span className="grid h-8 w-8 place-items-center rounded-md bg-btn-neutral-bg text-btn-neutral-ink transition group-hover:bg-accent group-hover:text-white">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -36,25 +34,26 @@ export function Navbar({ showSectionLinks = true }: { showSectionLinks?: boolean
         </Link>
 
         {showSectionLinks && (
-          <div className="hidden items-center gap-6 text-sm font-medium text-[#4E534F] md:flex">
-            <a href="#book" className="transition hover:text-[#141615]">
+          <div className="hidden items-center gap-6 text-sm font-medium text-ink-secondary md:flex">
+            <a href="#book" className="transition hover:text-ink">
               預約時間表
             </a>
-            <a href="#rules" className="transition hover:text-[#141615]">
+            <a href="#rules" className="transition hover:text-ink">
               收費與須知
             </a>
-            <a href="#contact" className="transition hover:text-[#141615]">
+            <a href="#contact" className="transition hover:text-ink">
               聯絡我們
             </a>
           </div>
         )}
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <LoginStatus />
           {!showSectionLinks && (
             <Link
               href="/#book"
-              className="hidden rounded-md bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E40AF] sm:inline-flex"
+              className="hidden rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-accent-hover sm:inline-flex"
             >
               預約房間
             </Link>

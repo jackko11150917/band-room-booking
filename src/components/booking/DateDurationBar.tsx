@@ -37,18 +37,18 @@ export function DateDurationBar({
   onSelectDuration,
 }: DateDurationBarProps) {
   return (
-    <div className="space-y-6 border-b border-[#D8DCD5] pb-6">
+    <div className="space-y-6 border-b border-border pb-6">
       {/* Date Row */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold text-[#141615]">1. 選擇日期</h2>
-            <p className="mt-0.5 text-xs text-[#5F6560]">
+            <h2 className="text-sm font-bold text-ink">1. 選擇日期</h2>
+            <p className="mt-0.5 text-xs text-ink-muted">
               {date ? `${formatDateZh(date)}（${date}）` : "載入日期中..."}
             </p>
           </div>
 
-          <label className="flex items-center gap-2 rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3 py-1.5 text-xs text-[#4E534F] focus-within:border-[#1D4ED8] focus-within:bg-white">
+          <label className="flex items-center gap-2 rounded-md border border-border-strong bg-surface-subtle px-3 py-1.5 text-xs text-ink-secondary focus-within:border-accent focus-within:bg-surface">
             <span className="whitespace-nowrap font-medium">指定日期</span>
             <input
               required
@@ -56,7 +56,7 @@ export function DateDurationBar({
               min={todayHk || undefined}
               value={date}
               onChange={(event) => onSelectDate(event.target.value)}
-              className="bg-transparent font-[family-name:var(--font-mono)] text-xs font-semibold text-[#141615] outline-none"
+              className="bg-transparent font-[family-name:var(--font-mono)] text-xs font-semibold text-ink outline-none"
             />
           </label>
         </div>
@@ -66,7 +66,7 @@ export function DateDurationBar({
             ? Array.from({ length: 7 }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-[68px] animate-pulse rounded-md bg-[#E9EBE6]"
+                  className="h-[68px] animate-pulse rounded-md bg-surface-recessed"
                 />
               ))
             : quickDates.map((itemDate, index) => {
@@ -80,13 +80,13 @@ export function DateDurationBar({
                     aria-pressed={isSelected}
                     className={`flex flex-col items-center justify-center rounded-md border px-2 py-2.5 text-center transition ${
                       isSelected
-                        ? "border-[#1D4ED8] bg-[#1D4ED8] text-white"
-                        : "border-[#D8DCD5] bg-white text-[#141615] hover:border-[#141615]"
+                        ? "border-accent bg-accent text-white"
+                        : "border-border bg-surface text-ink hover:border-ink"
                     }`}
                   >
                     <span
                       className={`text-[11px] font-medium ${
-                        isSelected ? "text-white/80" : "text-[#6F7570]"
+                        isSelected ? "text-white/80" : "text-ink-muted"
                       }`}
                     >
                       {label.top}
@@ -96,7 +96,7 @@ export function DateDurationBar({
                     </span>
                     <span
                       className={`mt-1 text-[10px] ${
-                        isSelected ? "text-white/80" : "text-[#6F7570]"
+                        isSelected ? "text-white/80" : "text-ink-muted"
                       }`}
                     >
                       {label.month}
@@ -110,8 +110,8 @@ export function DateDurationBar({
       {/* Duration Row */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-bold text-[#141615]">2. 排練時數</h2>
-          <p className="mt-0.5 text-xs text-[#5F6560]">
+          <h2 className="text-sm font-bold text-ink">2. 排練時數</h2>
+          <p className="mt-0.5 text-xs text-ink-muted">
             每次可預約連續 1 至 6 小時，支援跨午夜
           </p>
         </div>
@@ -131,8 +131,8 @@ export function DateDurationBar({
                 onClick={() => onSelectDuration(hours)}
                 className={`rounded-md border px-3 py-1.5 text-xs font-semibold tabular-nums transition ${
                   active
-                    ? "border-[#1D4ED8] bg-[#1D4ED8] text-white"
-                    : "border-[#D8DCD5] bg-white text-[#141615] hover:border-[#141615]"
+                    ? "border-accent bg-accent text-white"
+                    : "border-border bg-surface text-ink hover:border-ink"
                 }`}
               >
                 {hours} 小時

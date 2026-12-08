@@ -104,51 +104,51 @@ export function AdminDashboard({
         <div
           className={`rounded-lg border p-4 ${
             stats.pending > 0
-              ? "border-[#F59E0B]/45 bg-[#FFFBEB]"
-              : "border-[#D8DCD5] bg-white"
+              ? "border-pending-border bg-pending-soft"
+              : "border-border bg-surface"
           }`}
         >
-          <dt className="text-xs font-medium text-[#5F6560]">待核實付款</dt>
-          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#B45309] tabular-nums">
+          <dt className="text-xs font-medium text-ink-muted">待核實付款</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-pending-ink tabular-nums">
             {stats.pending}
           </dd>
-          <p className="mt-1 text-[11px] text-[#6F7570]">
+          <p className="mt-1 text-[11px] text-ink-muted">
             請核對 PayMe 備註編號
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#D8DCD5] bg-white p-4">
-          <dt className="text-xs font-medium text-[#5F6560]">今日有效預約</dt>
-          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#141615] tabular-nums">
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <dt className="text-xs font-medium text-ink-muted">今日有效預約</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-ink tabular-nums">
             {stats.today}
           </dd>
-          <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#6F7570] tabular-nums">
+          <p className="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-ink-muted tabular-nums">
             {todayHk}
           </p>
         </div>
 
-        <div className="rounded-lg border border-[#D8DCD5] bg-white p-4">
-          <dt className="text-xs font-medium text-[#5F6560]">已確認預約</dt>
-          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#15803D] tabular-nums">
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <dt className="text-xs font-medium text-ink-muted">已確認預約</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-available-ink tabular-nums">
             {stats.confirmed}
           </dd>
-          <p className="mt-1 text-[11px] text-[#6F7570]">最近 100 筆紀錄</p>
+          <p className="mt-1 text-[11px] text-ink-muted">最近 100 筆紀錄</p>
         </div>
 
-        <div className="rounded-lg border border-[#D8DCD5] bg-white p-4">
-          <dt className="text-xs font-medium text-[#5F6560]">已確認總收入</dt>
-          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#141615] tabular-nums">
-            <span className="mr-1 text-sm font-semibold text-[#5F6560]">
+        <div className="rounded-lg border border-border bg-surface p-4">
+          <dt className="text-xs font-medium text-ink-muted">已確認總收入</dt>
+          <dd className="mt-1.5 font-[family-name:var(--font-display)] text-2xl font-bold text-ink tabular-nums">
+            <span className="mr-1 text-sm font-semibold text-ink-muted">
               HK$
             </span>
             {stats.confirmedRevenue.toLocaleString("en-US")}
           </dd>
-          <p className="mt-1 text-[11px] text-[#6F7570]">以已確認時數計算</p>
+          <p className="mt-1 text-[11px] text-ink-muted">以已確認時數計算</p>
         </div>
       </dl>
 
       {/* Filter Tabs + Search */}
-      <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#D8DCD5] bg-white p-3.5 lg:flex-row lg:items-center">
+      <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-surface p-3.5 lg:flex-row lg:items-center">
         <div className="flex flex-wrap gap-1.5">
           {tabs.map((tab) => {
             const active = filter === tab.id;
@@ -159,16 +159,16 @@ export function AdminDashboard({
                 onClick={() => setFilter(tab.id)}
                 className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "border-[#141615] bg-[#141615] text-white"
-                    : "border-[#D8DCD5] bg-[#F8F9F7] text-[#4E534F] hover:border-[#141615] hover:text-[#141615]"
+                    ? "border-btn-neutral-bg bg-btn-neutral-bg text-btn-neutral-ink"
+                    : "border-border bg-surface-subtle text-ink-secondary hover:border-ink hover:text-ink"
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`rounded px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tabular-nums ${
                     active
-                      ? "bg-white/15 text-white"
-                      : "bg-[#E9EBE6] text-[#5F6560]"
+                      ? "bg-white/15 text-current"
+                      : "bg-surface-recessed text-ink-muted"
                   }`}
                 >
                   {tab.count}
@@ -184,20 +184,20 @@ export function AdminDashboard({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="搜尋編號、姓名、電話、電郵或日期..."
-            className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2 text-xs text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
+            className="w-full rounded-md border border-border-strong bg-surface-subtle px-3.5 py-2 text-xs text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:bg-surface"
           />
         </div>
       </div>
 
       {/* Booking List */}
       {filteredBookings.length === 0 ? (
-        <div className="rounded-lg border border-[#D8DCD5] bg-white px-6 py-12 text-center text-sm text-[#5F6560]">
+        <div className="rounded-lg border border-border bg-surface px-6 py-12 text-center text-sm text-ink-muted">
           {bookings.length === 0
             ? "暫時未有任何預約紀錄。"
             : "搵唔到符合條件嘅預約。"}
         </div>
       ) : (
-        <div className="divide-y divide-[#D8DCD5] overflow-hidden rounded-lg border border-[#D8DCD5] bg-white">
+        <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {filteredBookings.map((booking) => {
             const ref = formatBookingRef(booking.id);
             const amount = calculateAmount(booking.duration_hours);
@@ -211,19 +211,19 @@ export function AdminDashboard({
                   {/* Ref, Date, Time, Amount */}
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-[family-name:var(--font-mono)] text-sm font-semibold text-[#1D4ED8] tabular-nums">
+                      <span className="font-[family-name:var(--font-mono)] text-sm font-semibold text-accent-ink tabular-nums">
                         {ref}
                       </span>
                       <StatusBadge status={booking.status} />
-                      <span className="rounded bg-[#E9EBE6] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-[#141615] tabular-nums">
+                      <span className="rounded bg-surface-recessed px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-semibold text-ink tabular-nums">
                         HK${amount}
                       </span>
                     </div>
 
-                    <p className="mt-2 text-sm font-bold text-[#141615] tabular-nums">
+                    <p className="mt-2 text-sm font-bold text-ink tabular-nums">
                       {booking.booking_date}（{formatDateZh(booking.booking_date)}）
                     </p>
-                    <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs text-[#4E534F] tabular-nums">
+                    <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs text-ink-secondary tabular-nums">
                       {formatTimeRange(booking.start_time, booking.duration_hours)}{" "}
                       （{booking.duration_hours} 小時）
                     </p>
@@ -232,14 +232,14 @@ export function AdminDashboard({
                   {/* Customer Contact Details */}
                   <div className="space-y-1 text-xs">
                     {booking.contact_name && (
-                      <p className="text-sm font-semibold text-[#141615]">
+                      <p className="text-sm font-semibold text-ink">
                         {booking.contact_name}
                       </p>
                     )}
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#5F6560]">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
                       <a
                         href={`mailto:${booking.contact_email}`}
-                        className="break-all transition hover:text-[#1D4ED8]"
+                        className="break-all transition hover:text-accent-ink"
                       >
                         {booking.contact_email}
                       </a>
@@ -247,7 +247,7 @@ export function AdminDashboard({
                         <span className="inline-flex items-center gap-2 font-[family-name:var(--font-mono)]">
                           <a
                             href={`tel:${booking.contact_phone.replace(/\s+/g, "")}`}
-                            className="font-medium text-[#141615] transition hover:text-[#1D4ED8]"
+                            className="font-medium text-ink transition hover:text-accent-ink"
                           >
                             {booking.contact_phone}
                           </a>
@@ -256,7 +256,7 @@ export function AdminDashboard({
                               href={waHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded border border-[#15803D]/35 bg-[#ECFDF3] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#15803D] transition hover:bg-[#DCFCE7]"
+                              className="rounded border border-available-border bg-available-soft px-1.5 py-0.5 font-sans text-[10px] font-semibold text-available-ink transition hover:opacity-85"
                             >
                               WhatsApp
                             </a>
@@ -265,14 +265,14 @@ export function AdminDashboard({
                       )}
                     </div>
                     {booking.notes && (
-                      <p className="mt-1 rounded bg-[#F8F9F7] px-2.5 py-1.5 text-[11px] leading-5 text-[#4E534F]">
+                      <p className="mt-1 rounded bg-surface-subtle px-2.5 py-1.5 text-[11px] leading-5 text-ink-secondary">
                         備註：{booking.notes}
                       </p>
                     )}
                   </div>
 
                   {/* Actions */}
-                  <div className="border-t border-[#E9EBE6] pt-3 lg:border-t-0 lg:pt-0">
+                  <div className="border-t border-border-subtle pt-3 lg:border-t-0 lg:pt-0">
                     <BookingActions id={booking.id} status={booking.status} />
                   </div>
                 </div>

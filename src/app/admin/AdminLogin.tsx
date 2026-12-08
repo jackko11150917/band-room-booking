@@ -10,7 +10,7 @@ export function AdminLogin() {
       footer={
         <Link
           href="/"
-          className="block text-center text-xs font-medium text-[#5F6560] underline underline-offset-4 transition hover:text-[#141615]"
+          className="block text-center text-xs font-medium text-ink-muted underline underline-offset-4 transition hover:text-ink"
         >
           返回預約網站
         </Link>

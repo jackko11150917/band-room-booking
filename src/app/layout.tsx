@@ -30,13 +30,19 @@ export const metadata: Metadata = {
     "香港獨立樂隊排練室。每小時 HK$180，24 小時開放，即時查看空檔並線上預約。",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('tbr-theme');var d=s==='dark'||(!s&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="zh-HK"
+      suppressHydrationWarning
       className={`${notoSansTc.variable} ${spaceGrotesk.variable} ${ibmPlexMono.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F2F3F0] text-[#141615]">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg text-ink">
         <Providers>{children}</Providers>
       </body>
     </html>

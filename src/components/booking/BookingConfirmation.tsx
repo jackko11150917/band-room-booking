@@ -39,40 +39,40 @@ export function BookingConfirmation({
   onReset,
 }: BookingConfirmationProps) {
   return (
-    <div className="rounded-lg border border-[#D8DCD5] bg-white p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#D8DCD5] pb-6">
+    <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-[#F59E0B]/40 bg-[#FFFBEB] px-2.5 py-1 text-xs font-semibold text-[#B45309]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-pending-border bg-pending-soft px-2.5 py-1 text-xs font-semibold text-pending-ink">
+            <span className="h-1.5 w-1.5 rounded-full bg-pending" />
             已收到申請，待核實付款
           </span>
-          <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#141615]">
+          <h2 className="mt-3 text-2xl font-bold tracking-tight text-ink">
             請完成 PayMe 付款以確認留位
           </h2>
           {confirmed.emailSent ? (
-            <p className="mt-1.5 text-xs font-medium text-[#15803D]">
+            <p className="mt-1.5 text-xs font-medium text-available-ink">
               已寄出預約申請確認電郵至 {confirmed.email}
             </p>
           ) : confirmed.emailWarning ? (
-            <p className="mt-1.5 text-xs text-[#6F7570]">
+            <p className="mt-1.5 text-xs text-ink-muted">
               {confirmed.emailWarning}
             </p>
           ) : null}
         </div>
 
-        <div className="flex items-center gap-3 rounded-md border border-[#1D4ED8]/30 bg-[#EFF4FF] px-4 py-3">
+        <div className="flex items-center gap-3 rounded-md border border-accent-border bg-accent-soft px-4 py-3">
           <div>
-            <p className="text-[11px] font-medium text-[#1E3A8A]">
+            <p className="text-[11px] font-medium text-accent-ink-strong">
               預約編號（請填於付款備註）
             </p>
-            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xl font-semibold text-[#1D4ED8] tabular-nums">
+            <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xl font-semibold text-accent-ink tabular-nums">
               {confirmed.bookingRef}
             </p>
           </div>
           <button
             type="button"
             onClick={() => onCopyRef(confirmed.bookingRef)}
-            className="rounded-md border border-[#1D4ED8]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white"
+            className="rounded-md border border-accent-border bg-surface px-3 py-1.5 text-xs font-semibold text-accent-ink transition hover:bg-accent hover:text-white"
           >
             {copiedRef ? "已複製" : "複製"}
           </button>
@@ -80,35 +80,35 @@ export function BookingConfirmation({
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-        <dl className="grid gap-4 rounded-md border border-[#D8DCD5] bg-[#F8F9F7] p-5 text-sm sm:grid-cols-2">
+        <dl className="grid gap-4 rounded-md border border-border bg-surface-subtle p-5 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs text-[#5F6560]">日期</dt>
-            <dd className="mt-1 font-semibold text-[#141615] tabular-nums">
+            <dt className="text-xs text-ink-muted">日期</dt>
+            <dd className="mt-1 font-semibold text-ink tabular-nums">
               {confirmed.date}（{formatDateZh(confirmed.date)}）
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5F6560]">排練時段</dt>
-            <dd className="mt-1 font-[family-name:var(--font-mono)] font-semibold text-[#1D4ED8] tabular-nums">
+            <dt className="text-xs text-ink-muted">排練時段</dt>
+            <dd className="mt-1 font-[family-name:var(--font-mono)] font-semibold text-accent-ink tabular-nums">
               {formatTimeRange(confirmed.slot, confirmed.duration)}（
               {confirmed.duration} 小時）
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5F6560]">聯絡人及電話</dt>
-            <dd className="mt-1 font-semibold text-[#141615]">
+            <dt className="text-xs text-ink-muted">聯絡人及電話</dt>
+            <dd className="mt-1 font-semibold text-ink">
               {confirmed.contactName}（{confirmed.contactPhone}）
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-[#5F6560]">通知電郵</dt>
-            <dd className="mt-1 break-all font-semibold text-[#141615]">
+            <dt className="text-xs text-ink-muted">通知電郵</dt>
+            <dd className="mt-1 break-all font-semibold text-ink">
               {confirmed.email}
             </dd>
           </div>
-          <div className="flex items-baseline justify-between border-t border-[#D8DCD5] pt-3 sm:col-span-2">
-            <dt className="text-xs font-semibold text-[#4E534F]">應付總額</dt>
-            <dd className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#141615] tabular-nums">
+          <div className="flex items-baseline justify-between border-t border-border pt-3 sm:col-span-2">
+            <dt className="text-xs font-semibold text-ink-secondary">應付總額</dt>
+            <dd className="font-[family-name:var(--font-display)] text-2xl font-bold text-ink tabular-nums">
               HK${confirmed.amount}
             </dd>
           </div>
@@ -121,25 +121,25 @@ export function BookingConfirmation({
         />
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#E9EBE6] pt-5">
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border-subtle pt-5">
         <button
           type="button"
           onClick={onReset}
-          className="rounded-md border border-[#C6CBC2] bg-white px-4 py-2.5 text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
+          className="rounded-md border border-border-strong bg-surface px-4 py-2.5 text-xs font-semibold text-ink transition hover:border-ink"
         >
           預約另一個時段
         </button>
         {isSignedIn ? (
           <Link
             href="/my-bookings"
-            className="rounded-md border border-[#1D4ED8]/30 bg-[#EFF4FF] px-4 py-2.5 text-xs font-semibold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white"
+            className="rounded-md border border-accent-border bg-accent-soft px-4 py-2.5 text-xs font-semibold text-accent-ink transition hover:bg-accent hover:text-white"
           >
             前往「我的預約」查看進度
           </Link>
         ) : (
           <Link
             href="/login"
-            className="text-xs font-medium text-[#4E534F] underline underline-offset-4 transition hover:text-[#141615]"
+            className="text-xs font-medium text-ink-secondary underline underline-offset-4 transition hover:text-ink"
           >
             登入 Google 帳戶可隨時追蹤預約狀態
           </Link>

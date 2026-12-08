@@ -42,18 +42,18 @@ export function PayMePaymentBox({
   const hasPayMeMethod = Boolean(payMe.paymentUrl || payMe.phone);
 
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-md border border-[#D8DCD5] bg-white p-5">
+    <div className="flex flex-col justify-between gap-4 rounded-md border border-border bg-surface p-5">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-bold text-[#141615]">PayMe 付款步驟</p>
+          <p className="text-sm font-bold text-ink">PayMe 付款步驟</p>
           {hasPayMeMethod && (
-            <span className="rounded bg-[#EFF4FF] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold text-[#1D4ED8] tabular-nums">
+            <span className="rounded bg-accent-soft px-2 py-0.5 font-[family-name:var(--font-mono)] text-[11px] font-semibold text-accent-ink tabular-nums">
               HK${amount}
             </span>
           )}
         </div>
 
-        <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-6 text-[#4E534F]">
+        <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-6 text-ink-secondary">
           <li>
             {payMe.paymentUrl
               ? "用手機掃描下方 PayMe QR Code，或直接按按鈕打開 PayMe App。"
@@ -61,11 +61,9 @@ export function PayMePaymentBox({
           </li>
           <li>
             輸入應付金額{" "}
-            <strong className="font-semibold text-[#141615]">
-              HK${amount}
-            </strong>
+            <strong className="font-semibold text-ink">HK${amount}</strong>
             ，並於備註填寫{" "}
-            <span className="font-[family-name:var(--font-mono)] font-semibold text-[#1D4ED8]">
+            <span className="font-[family-name:var(--font-mono)] font-semibold text-accent-ink">
               {bookingRef}
             </span>
             。
@@ -74,11 +72,11 @@ export function PayMePaymentBox({
         </ol>
 
         {(payMe.accountName || payMe.phone) && (
-          <div className="rounded-md border border-[#E9EBE6] bg-[#F8F9F7] px-3.5 py-2.5 text-xs text-[#4E534F]">
+          <div className="rounded-md border border-border-subtle bg-surface-subtle px-3.5 py-2.5 text-xs text-ink-secondary">
             {payMe.accountName && (
               <p>
                 收款名稱：
-                <strong className="font-semibold text-[#141615]">
+                <strong className="font-semibold text-ink">
                   {payMe.accountName}
                 </strong>
               </p>
@@ -86,7 +84,7 @@ export function PayMePaymentBox({
             {payMe.phone && (
               <p className={payMe.accountName ? "mt-1" : ""}>
                 PayMe 電話：
-                <strong className="font-[family-name:var(--font-mono)] font-semibold text-[#141615] tabular-nums">
+                <strong className="font-[family-name:var(--font-mono)] font-semibold text-ink tabular-nums">
                   {payMe.phone}
                 </strong>
               </p>
@@ -98,19 +96,18 @@ export function PayMePaymentBox({
       {payMe.paymentUrl ? (
         <div className="space-y-3">
           {qrDataUrl && (
-            <div className="flex items-center gap-4 rounded-md border border-[#D8DCD5] bg-[#F8F9F7] p-3">
+            <div className="flex items-center gap-4 rounded-md border border-border bg-surface-subtle p-3">
+              {/* Keep pure white quiet zone around QR code in both light & dark modes */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={qrDataUrl}
                 alt="PayMe 收款 QR Code"
                 width={104}
                 height={104}
-                className="h-[104px] w-[104px] shrink-0 rounded border border-[#D8DCD5] bg-white p-1"
+                className="h-[104px] w-[104px] shrink-0 rounded border border-border bg-white p-1.5"
               />
-              <div className="space-y-1 text-xs leading-5 text-[#4E534F]">
-                <p className="font-semibold text-[#141615]">
-                  電腦用戶可直接掃碼
-                </p>
+              <div className="space-y-1 text-xs leading-5 text-ink-secondary">
+                <p className="font-semibold text-ink">電腦用戶可直接掃碼</p>
                 <p>
                   打開手機 PayMe App 掃描左邊 QR Code，即會跳到收款頁面。
                 </p>
@@ -122,13 +119,13 @@ export function PayMePaymentBox({
             href={payMe.paymentUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center rounded-md bg-[#1D4ED8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1E40AF]"
+            className="inline-flex w-full items-center justify-center rounded-md bg-accent px-5 py-3 text-sm font-bold text-white transition hover:bg-accent-hover"
           >
             打開 PayMe 付款（HK${amount}）
           </a>
         </div>
       ) : payMe.phone ? (
-        <p className="rounded-md border border-[#1D4ED8]/25 bg-[#EFF4FF] px-3.5 py-2.5 text-xs leading-5 text-[#1E3A8A]">
+        <p className="rounded-md border border-accent-border bg-accent-soft px-3.5 py-2.5 text-xs leading-5 text-accent-ink-strong">
           請打開 PayMe App 搜尋電話{" "}
           <strong className="font-[family-name:var(--font-mono)]">
             {payMe.phone}
@@ -140,7 +137,7 @@ export function PayMePaymentBox({
           。
         </p>
       ) : (
-        <p className="rounded-md border border-[#C83E2B]/30 bg-[#FEF2F2] p-3 text-xs leading-5 text-[#991B1B]">
+        <p className="rounded-md border border-booked-border bg-booked-soft p-3 text-xs leading-5 text-booked-ink">
           PayMe 收款連結尚未設定，請暫勿轉帳。管理員會透過 WhatsApp
           或電郵聯絡你提供付款安排。
         </p>

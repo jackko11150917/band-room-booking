@@ -10,7 +10,7 @@ export function LoginStatus() {
     return (
       <div
         aria-hidden="true"
-        className="h-8 w-16 animate-pulse rounded-md bg-[#E2E5DF]"
+        className="h-8 w-16 animate-pulse rounded-md bg-surface-recessed"
       />
     );
   }
@@ -19,7 +19,7 @@ export function LoginStatus() {
     return (
       <Link
         href="/login"
-        className="rounded-md border border-[#C6CBC2] bg-white px-3.5 py-2 text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
+        className="rounded-md border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-ink"
       >
         登入
       </Link>
@@ -30,14 +30,14 @@ export function LoginStatus() {
     <div className="flex items-center gap-2">
       <Link
         href="/my-bookings"
-        className="rounded-md border border-[#C6CBC2] bg-white px-3 py-2 text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
+        className="rounded-md border border-border-strong bg-surface px-3 py-2 text-xs font-semibold text-ink transition hover:border-ink"
       >
         我的預約
       </Link>
       {session.user.isAdmin && (
         <Link
           href="/admin"
-          className="rounded-md border border-[#1D4ED8]/30 bg-[#EFF4FF] px-3 py-2 text-xs font-semibold text-[#1D4ED8] transition hover:bg-[#1D4ED8] hover:text-white"
+          className="rounded-md border border-accent-border bg-accent-soft px-3 py-2 text-xs font-semibold text-accent-ink transition hover:bg-accent hover:text-white"
         >
           管理後台
         </Link>
@@ -45,7 +45,7 @@ export function LoginStatus() {
       <button
         type="button"
         onClick={() => signOut({ callbackUrl: "/" })}
-        className="rounded-md px-2.5 py-2 text-xs font-medium text-[#5F6560] transition hover:bg-[#E9EBE6] hover:text-[#141615]"
+        className="rounded-md px-2.5 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-recessed hover:text-ink"
       >
         登出
       </button>

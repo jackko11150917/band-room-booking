@@ -13,7 +13,7 @@ export function LoginButton({
     <button
       type="button"
       onClick={() => signIn("google", { callbackUrl })}
-      className="flex w-full items-center justify-center gap-2.5 rounded-md bg-[#141615] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+      className="flex w-full items-center justify-center gap-2.5 rounded-md bg-btn-neutral-bg px-5 py-3 text-sm font-semibold text-btn-neutral-ink transition hover:bg-accent hover:text-white"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4">
         <path

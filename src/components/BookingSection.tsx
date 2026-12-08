@@ -353,7 +353,7 @@ export function BookingSection() {
           className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"
         >
           {/* Left Workbench Panel */}
-          <div className="rounded-lg border border-[#D8DCD5] bg-white p-5 sm:p-6">
+          <div className="rounded-lg border border-border bg-surface p-5 sm:p-6">
             <DateDurationBar
               date={date}
               todayHk={todayHk}
@@ -385,16 +385,16 @@ export function BookingSection() {
             {/* Step 4: Contact Details */}
             <div className="space-y-4 pt-6">
               <div>
-                <h2 className="text-sm font-bold text-[#141615]">4. 聯絡資料</h2>
-                <p className="mt-0.5 text-xs text-[#5F6560]">
+                <h2 className="text-sm font-bold text-ink">4. 聯絡資料</h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
                   用於核對 PayMe 付款及發送預約確認電郵
                 </p>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
-                    聯絡人 / 樂隊名稱 <span className="text-[#C83E2B]">*</span>
+                  <span className="mb-1.5 block text-xs font-semibold text-ink">
+                    聯絡人 / 樂隊名稱 <span className="text-booked">*</span>
                   </span>
                   <input
                     required
@@ -403,13 +403,13 @@ export function BookingSection() {
                     placeholder="例如：阿明 / The Echoes"
                     value={contactName}
                     onChange={(event) => setContactNameInput(event.target.value)}
-                    className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 text-sm text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
+                    className="w-full rounded-md border border-border-strong bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:bg-surface"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
-                    WhatsApp / 電話 <span className="text-[#C83E2B]">*</span>
+                  <span className="mb-1.5 block text-xs font-semibold text-ink">
+                    WhatsApp / 電話 <span className="text-booked">*</span>
                   </span>
                   <input
                     required
@@ -418,14 +418,14 @@ export function BookingSection() {
                     placeholder="例如：9123 4567"
                     value={contactPhone}
                     onChange={(event) => setContactPhone(event.target.value)}
-                    className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 font-[family-name:var(--font-mono)] text-sm text-[#141615] outline-none placeholder:font-sans placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
+                    className="w-full rounded-md border border-border-strong bg-surface-subtle px-3.5 py-2.5 font-[family-name:var(--font-mono)] text-sm text-ink outline-none placeholder:font-sans placeholder:text-ink-faint focus:border-accent focus:bg-surface"
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
-                  聯絡電郵 <span className="text-[#C83E2B]">*</span>
+                <span className="mb-1.5 block text-xs font-semibold text-ink">
+                  聯絡電郵 <span className="text-booked">*</span>
                 </span>
                 <input
                   required
@@ -433,15 +433,15 @@ export function BookingSection() {
                   placeholder="you@band.com"
                   value={email}
                   onChange={(event) => setEmailInput(event.target.value)}
-                  className="w-full rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 text-sm text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
+                  className="w-full rounded-md border border-border-strong bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:bg-surface"
                 />
-                <span className="mt-1 block text-[11px] text-[#6F7570]">
+                <span className="mt-1 block text-[11px] text-ink-muted">
                   預約確認通知會寄到此電郵；登入 Google 帳戶可於「我的預約」隨時查看。
                 </span>
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold text-[#141615]">
+                <span className="mb-1.5 block text-xs font-semibold text-ink">
                   備註（選填）
                 </span>
                 <textarea
@@ -450,7 +450,7 @@ export function BookingSection() {
                   placeholder="例如：預計人數、需要額外 mic 架或結他線等"
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
-                  className="w-full resize-none rounded-md border border-[#C6CBC2] bg-[#F8F9F7] px-3.5 py-2.5 text-sm text-[#141615] outline-none placeholder:text-[#8C928D] focus:border-[#1D4ED8] focus:bg-white"
+                  className="w-full resize-none rounded-md border border-border-strong bg-surface-subtle px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-ink-faint focus:border-accent focus:bg-surface"
                 />
               </label>
             </div>

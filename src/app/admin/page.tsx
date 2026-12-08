@@ -22,11 +22,11 @@ export default async function AdminPage() {
         description={
           <>
             你已使用{" "}
-            <strong className="font-semibold text-[#141615]">
+            <strong className="font-semibold text-ink">
               {session.user.email}
             </strong>{" "}
             登入。請管理員喺環境變數{" "}
-            <code className="rounded bg-[#E9EBE6] px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-xs text-[#141615]">
+            <code className="rounded bg-surface-recessed px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-xs text-ink">
               ADMIN_EMAILS
             </code>{" "}
             加入你嘅帳戶電郵。
@@ -36,13 +36,13 @@ export default async function AdminPage() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/my-bookings"
-            className="flex-1 rounded-md bg-[#1D4ED8] px-4 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+            className="flex-1 rounded-md bg-accent px-4 py-2.5 text-center text-xs font-semibold text-white transition hover:bg-accent-hover"
           >
             前往我的預約
           </Link>
           <Link
             href="/"
-            className="flex-1 rounded-md border border-[#C6CBC2] bg-white px-4 py-2.5 text-center text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
+            className="flex-1 rounded-md border border-border-strong bg-surface px-4 py-2.5 text-center text-xs font-semibold text-ink transition hover:border-ink"
           >
             返回預約頁面
           </Link>
@@ -87,18 +87,18 @@ export default async function AdminPage() {
       <Navbar showSectionLinks={false} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <header className="flex flex-col justify-between gap-4 border-b border-[#D8DCD5] pb-6 sm:flex-row sm:items-end">
+        <header className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-[#141615] sm:text-3xl">
+            <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
               預約管理後台
             </h1>
-            <p className="mt-1 text-sm text-[#5F6560]">
+            <p className="mt-1 text-sm text-ink-muted">
               管理員：{session.user.email}
             </p>
           </div>
           <Link
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-[#C6CBC2] bg-white px-4 py-2 text-xs font-semibold text-[#141615] transition hover:border-[#141615]"
+            className="inline-flex items-center justify-center rounded-md border border-border-strong bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:border-ink"
           >
             返回預約網站
           </Link>
@@ -107,7 +107,7 @@ export default async function AdminPage() {
         {databaseError ? (
           <div
             role="alert"
-            className="mt-6 rounded-lg border border-[#C83E2B]/35 bg-[#FEF2F2] p-5 text-sm text-[#991B1B]"
+            className="mt-6 rounded-lg border border-booked-border bg-booked-soft p-5 text-sm text-booked-ink"
           >
             {databaseError}
           </div>

@@ -1,17 +1,17 @@
 import { getStatusMeta } from "@/lib/booking";
 
 const TONE_STYLES = {
-  pending: "border-[#F59E0B]/40 bg-[#FFFBEB] text-[#B45309]",
-  confirmed: "border-[#15803D]/30 bg-[#ECFDF3] text-[#15803D]",
-  rejected: "border-[#C83E2B]/30 bg-[#FEF2F2] text-[#C83E2B]",
-  cancelled: "border-[#D8DCD5] bg-[#E9EBE6] text-[#5F6560]",
+  pending: "border-pending-border bg-pending-soft text-pending-ink",
+  confirmed: "border-available-border bg-available-soft text-available-ink",
+  rejected: "border-booked-border bg-booked-soft text-booked-ink",
+  cancelled: "border-border bg-surface-recessed text-ink-muted",
 } as const;
 
 const DOT_STYLES = {
-  pending: "bg-[#D97706]",
-  confirmed: "bg-[#15803D]",
-  rejected: "bg-[#C83E2B]",
-  cancelled: "bg-[#8C928D]",
+  pending: "bg-pending",
+  confirmed: "bg-available",
+  rejected: "bg-booked",
+  cancelled: "bg-ink-faint",
 } as const;
 
 export function StatusBadge({ status }: { status: string }) {
